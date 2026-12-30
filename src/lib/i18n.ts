@@ -232,9 +232,9 @@ export function buildHreflangMap(baseUrl: string, pathname = '/'): Record<string
 const enDict: Record<string, string> = {
   announcement: 'Free shipping across India on orders ₹1,999+ · Worldwide delivery',
   shop: 'Shop', story: 'Our story', ritual: 'The ritual', faq: 'FAQs', contact: 'Contact', account: 'Account', admin: 'Admin',
-  heroEyebrow: 'MEET YOUR NEW EVERYDAY RITUAL', heroTitle: 'All the coffee feeling. None of the caffeine.',
-  heroText: 'For the moments you love, and the pace you choose. Meet ZEROCAFF — a caffeine-free coffee ritual made to fit beautifully into your day.',
-  shopNow: 'Shop ZEROCAFF', discover: 'Discover the ritual', caffeineFree: 'Caffeine-free coffee',
+  heroEyebrow: 'A DIFFERENT COFFEE RITUAL', heroTitle: 'Coffee without caffeine.',
+  heroText: 'Discover a considered coffee experience made for people who want the ritual and flavour of coffee, without caffeine.',
+  shopNow: 'EXPLORE COFFEE', discover: 'OUR STORY', caffeineFree: 'Caffeine-free coffee',
   productTitle: 'The ZEROCAFF collection', productIntro: 'Thoughtfully presented. Choose your everyday format.',
   addToBag: 'Add to bag', viewDetails: 'View details', outOfStock: 'Out of stock', comingSoon: 'Coming soon',
   signature: 'Signature pouch', jar: 'Everyday jar',

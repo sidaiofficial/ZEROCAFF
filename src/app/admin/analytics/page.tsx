@@ -17,7 +17,7 @@ import { BarChart3, Download } from 'lucide-react';
 import { buildCountrySales, buildSalesSeries } from '@/lib/admin/metrics';
 import { useAdmin } from '@/components/admin/admin-context';
 
-const GOLD_PALETTE = ['#f7d67e', '#d4a243', '#b88224', '#8e651c', '#694b16', '#3d2f18'];
+const GOLD_PALETTE = ['#dbb94e', '#c9a849', '#b0913d', '#8e651c', '#694b16', '#3d2f18'];
 
 export default function AnalyticsPage() {
   const { orders, products, formatMoney, exportCsv } = useAdmin();
@@ -61,11 +61,11 @@ export default function AnalyticsPage() {
           <div style={{ width: '100%', height: 270 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthlySeries}>
-                <CartesianGrid stroke="rgba(229,183,82,0.12)" vertical={false} />
-                <XAxis dataKey="label" stroke="#a69d8b" tick={{ fill: '#a69d8b', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis stroke="#a69d8b" tick={{ fill: '#a69d8b', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ background: '#13100b', border: '1px solid rgba(229,183,82,0.5)', borderRadius: 10 }} formatter={(v) => formatMoney(Number(v ?? 0))} />
-                <Bar dataKey="revenue" fill="#e5b752" radius={[6, 6, 0, 0]} />
+                <CartesianGrid stroke="rgba(201,168,73,0.12)" vertical={false} />
+                <XAxis dataKey="label" stroke="#b1ada4" tick={{ fill: '#b1ada4', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis stroke="#b1ada4" tick={{ fill: '#b1ada4', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ background: '#0d0c0a', border: '1px solid rgba(201,168,73,0.5)', borderRadius: 10 }} formatter={(v) => formatMoney(Number(v ?? 0))} />
+                <Bar dataKey="revenue" fill="#c9a849" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -77,7 +77,7 @@ export default function AnalyticsPage() {
           </div>
           <div style={{ width: '100%', height: 270, display: 'grid', placeItems: 'center' }}>
             {countrySales.length === 0 ? (
-              <p style={{ fontSize: 12.5, color: '#a69d8b' }}>No live orders yet to calculate market share.</p>
+              <p style={{ fontSize: 12.5, color: '#b1ada4' }}>No live orders yet to calculate market share.</p>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -86,7 +86,7 @@ export default function AnalyticsPage() {
                       <Cell key={entry.code} fill={GOLD_PALETTE[idx % GOLD_PALETTE.length]} />
                     ))}
                   </Pie>
-                  <Tooltip contentStyle={{ background: '#13100b', border: '1px solid rgba(229,183,82,0.5)', borderRadius: 10 }} formatter={(v) => `${v}%`} />
+                  <Tooltip contentStyle={{ background: '#0d0c0a', border: '1px solid rgba(201,168,73,0.5)', borderRadius: 10 }} formatter={(v) => `${v}%`} />
                 </PieChart>
               </ResponsiveContainer>
             )}
@@ -104,7 +104,7 @@ export default function AnalyticsPage() {
             <tbody>
               {productData.length === 0 ? (
                 <tr>
-                  <td colSpan={3} style={{ textAlign: 'center', color: '#a69d8b', padding: '24px 10px' }}>
+                  <td colSpan={3} style={{ textAlign: 'center', color: '#b1ada4', padding: '24px 10px' }}>
                     No products loaded yet.
                   </td>
                 </tr>
@@ -113,7 +113,7 @@ export default function AnalyticsPage() {
                   <tr key={row.name}>
                     <td><strong>{row.name}</strong></td>
                     <td>{row.units}</td>
-                    <td><strong style={{ color: '#f7d67e' }}>{formatMoney(row.revenue)}</strong></td>
+                    <td><strong style={{ color: '#dbb94e' }}>{formatMoney(row.revenue)}</strong></td>
                   </tr>
                 ))
               )}

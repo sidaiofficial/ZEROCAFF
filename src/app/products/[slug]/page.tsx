@@ -25,8 +25,8 @@ export async function generateMetadata({
     title: `${product.name} (${product.netWeight})`,
     description: product.description,
     alternates: {
-      canonical: `/products/${product.slug}`,
-      languages: buildHreflangMap(siteConfig.url, `/products/${product.slug}`),
+      canonical: `/product/${product.slug}`,
+      languages: buildHreflangMap(siteConfig.url, `/product/${product.slug}`),
     },
     openGraph: {
       title: `${product.name} — ${product.netWeight} | ZEROCAFF`,

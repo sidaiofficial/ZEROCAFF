@@ -255,7 +255,7 @@ export default function CheckoutPage() {
         description: `Order ${data.orderNumber}`,
         order_id: data.razorpay.orderId,
         prefill: data.razorpay.prefill,
-        theme: { color: '#171512' },
+        theme: { color: '#080808' },
         handler: async (resp: {
           razorpay_order_id: string;
           razorpay_payment_id: string;

@@ -160,27 +160,27 @@ export default function GlobalMarketsDirectoryPage() {
       {/* KPI Row */}
       <div className="zc-kpi-grid" style={{ gridTemplateColumns: 'repeat(6, minmax(0, 1fr))' }}>
         <div className="zc-card" style={{ padding: '14px 16px' }}>
-          <span style={{ fontSize: 10.5, color: '#a69d8b' }}>Total Directory</span>
+          <span style={{ fontSize: 10.5, color: '#b1ada4' }}>Total Directory</span>
           <strong style={{ display: 'block', fontSize: 22, marginTop: 4 }}>{worldCountries.length}</strong>
         </div>
         <div className="zc-card" style={{ padding: '14px 16px' }}>
-          <span style={{ fontSize: 10.5, color: '#a69d8b' }}>Prospecting</span>
+          <span style={{ fontSize: 10.5, color: '#b1ada4' }}>Prospecting</span>
           <strong style={{ display: 'block', fontSize: 22, marginTop: 4, color: '#e2dac9' }}>{summary.prospecting}</strong>
         </div>
         <div className="zc-card" style={{ padding: '14px 16px' }}>
-          <span style={{ fontSize: 10.5, color: '#a69d8b' }}>Website Enabled</span>
-          <strong style={{ display: 'block', fontSize: 22, marginTop: 4, color: '#f7d67e' }}>{summary.website}</strong>
+          <span style={{ fontSize: 10.5, color: '#b1ada4' }}>Website Enabled</span>
+          <strong style={{ display: 'block', fontSize: 22, marginTop: 4, color: '#dbb94e' }}>{summary.website}</strong>
         </div>
         <div className="zc-card" style={{ padding: '14px 16px' }}>
-          <span style={{ fontSize: 10.5, color: '#a69d8b' }}>Checkout Live</span>
+          <span style={{ fontSize: 10.5, color: '#b1ada4' }}>Checkout Live</span>
           <strong style={{ display: 'block', fontSize: 22, marginTop: 4, color: '#86efac' }}>{summary.checkout}</strong>
         </div>
         <div className="zc-card" style={{ padding: '14px 16px' }}>
-          <span style={{ fontSize: 10.5, color: '#a69d8b' }}>Shipping Active</span>
+          <span style={{ fontSize: 10.5, color: '#b1ada4' }}>Shipping Active</span>
           <strong style={{ display: 'block', fontSize: 22, marginTop: 4, color: '#7dd3fc' }}>{summary.shipping}</strong>
         </div>
         <div className="zc-card" style={{ padding: '14px 16px' }}>
-          <span style={{ fontSize: 10.5, color: '#a69d8b' }}>Distributor Apps</span>
+          <span style={{ fontSize: 10.5, color: '#b1ada4' }}>Distributor Apps</span>
           <strong style={{ display: 'block', fontSize: 22, marginTop: 4, color: '#fcd34d' }}>{summary.distributors}</strong>
         </div>
       </div>
@@ -217,7 +217,7 @@ export default function GlobalMarketsDirectoryPage() {
       <section className="zc-card" style={{ padding: '14px 18px' }}>
         <div className="zc-card-head" style={{ marginBottom: 8 }}>
           <h2 className="zc-card-title"><Globe2 size={16} /> Global Market Footprint</h2>
-          <span style={{ fontSize: 11, color: '#a69d8b' }}>
+          <span style={{ fontSize: 11, color: '#b1ada4' }}>
             Showing {filtered.length} matching countries
           </span>
         </div>
@@ -228,7 +228,7 @@ export default function GlobalMarketsDirectoryPage() {
       <section className="zc-card">
         <div className="zc-toolbar">
           <div className="zc-toolbar-group" style={{ flex: 1, minWidth: 250 }}>
-            <Search size={15} color="#e5b752" />
+            <Search size={15} color="#c9a849" />
             <input
               className="zc-input"
               placeholder="Search country name, ISO2 (US/IN/VA/PS), ISO3, currency..."
@@ -338,7 +338,7 @@ export default function GlobalMarketsDirectoryPage() {
                   <span className={`zc-badge zc-badge-${c.marketStatus}`}>
                     {c.marketStatus.replace('_', ' ')}
                   </span>
-                  <span style={{ fontSize: 11, color: '#f7d67e', fontWeight: 600 }}>
+                  <span style={{ fontSize: 11, color: '#dbb94e', fontWeight: 600 }}>
                     {c.currencyCode} ({c.currencySymbol})
                   </span>
                 </div>
@@ -419,7 +419,7 @@ export default function GlobalMarketsDirectoryPage() {
                         <CountryFlag code={c.code} name={c.name} width={28} height={21} />
                         <div>
                           <strong>{c.name}</strong>
-                          <div style={{ fontSize: 10.5, color: '#a69d8b' }}>{c.code} · {c.iso3}</div>
+                          <div style={{ fontSize: 10.5, color: '#b1ada4' }}>{c.code} · {c.iso3}</div>
                         </div>
                       </div>
                     </td>
@@ -443,7 +443,7 @@ export default function GlobalMarketsDirectoryPage() {
         )}
 
         <div className="zc-toolbar" style={{ marginTop: 18, marginBottom: 0 }}>
-          <span style={{ fontSize: 12, color: '#a69d8b' }}>
+          <span style={{ fontSize: 12, color: '#b1ada4' }}>
             Showing {paginated.length} of {filtered.length} countries · Page {currentPage} of {totalPages}
           </span>
           <div className="zc-toolbar-group">

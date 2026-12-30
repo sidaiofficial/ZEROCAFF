@@ -4,7 +4,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
-  ArrowDown,
   ArrowRight,
   ChevronDown,
   Leaf,
@@ -114,65 +113,41 @@ export default function Storefront() {
     ],
   };
 
-  const heroTitleWords = t.heroTitle.split(' ');
+  const heroTitleWords = t.heroTitle.trim().split(/\s+/);
+  const heroSplitIndex = locale === 'en' ? 2 : Math.max(1, heroTitleWords.length - 1);
+  const heroLead = heroTitleWords.slice(0, heroSplitIndex).join(' ');
+  const heroAccent = heroTitleWords.slice(heroSplitIndex).join(' ');
 
   return (
     <main>
       <SiteHeader homeAnchors />
 
-      <section className="hero" id="top">
-        <div className="hero-copy">
-          <div className="eyebrow">
-            <span />
-            {t.heroEyebrow}
-          </div>
-          <h1>
-            {heroTitleWords.slice(0, 3).join(' ')} <em>{heroTitleWords.slice(3).join(' ')}</em>
-          </h1>
-          <p className="hero-description">{t.heroText}</p>
-          <div className="hero-actions">
-            <a className="button button-dark" href="#shop">
-              {t.shopNow}
-              <ArrowRight size={17} />
-            </a>
-            <a className="text-link" href="#ritual">
-              {t.discover}
-              <ArrowDown size={15} />
-            </a>
-          </div>
-          <div className="hero-footnote">
-            <span className="gold-dot" />
-            {t.caffeineFree}
-            <span className="footnote-rule" />
-            100% intentional moments
-          </div>
-        </div>
-        <div className="hero-visual">
-          <div className="hero-image-shell">
-            <Image
-              src="/images/zerocaff-pouch-front.webp"
-              alt="ZEROCAFF caffeine-free coffee 250 gram pouch"
-              fill
-              priority
-              sizes="(max-width: 800px) 90vw, 48vw"
-              className="hero-product-image"
-            />
-            <div className="image-caption">
-              <span>01 / THE SIGNATURE POUCH</span>
-              <span>250 G</span>
+      <section className="hero zc-ref-hero" id="top">
+        <div className="zc-ref-hero-glow" aria-hidden="true" />
+        <div className="zc-ref-hero-inner">
+          <div className="zc-ref-hero-copy">
+            <h1 className="zc-hero-anim zc-anim-2">
+              <span>{heroLead}</span>
+              {heroAccent && (
+                <>
+                  <br />
+                  <em>{heroAccent}</em>
+                </>
+              )}
+            </h1>
+            <div className="zc-ref-actions zc-hero-anim zc-anim-4">
+              <a className="zc-ref-btn zc-ref-btn-primary" href="#shop">
+                {t.shopNow}
+              </a>
             </div>
           </div>
-          <div className="hero-stamp">
-            <span>ZERO</span>
-            <strong>CAF</strong>
-            <small>CAFFEINE FREE</small>
-          </div>
-          <div className="hero-decoration">
-            A BETTER
-            <br />
-            BREWING
-            <br />
-            <i>choice.</i>
+
+          <div className="zc-ref-visual zc-hero-anim zc-anim-medallion">
+            <div className="zc-ref-medallion" aria-label="ZEROCAFF — Say No to Caffeine">
+              <span className="zc-ref-wordmark">ZEROCAFF</span>
+              <span className="zc-ref-tagline">SAY NO TO CAFFEINE</span>
+              <span className="zc-ref-rule" aria-hidden="true" />
+            </div>
           </div>
         </div>
       </section>

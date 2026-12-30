@@ -1,0 +1,206 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { createSupabaseBrowser, isSupabaseClientConfigured } from '@/lib/supabase/client';
+import { CartDrawer, SiteFooter, SiteHeader } from '@/components/site-chrome';
+import { useStore } from '@/components/store-context';
+
+export default function AuthShell({
+  mode,
+  accountType = 'customer',
+}: {
+  mode: 'login' | 'register' | 'forgot';
+  accountType?: 'customer' | 'business';
+}) {
+  const router = useRouter();
+  const { refreshUser, showToast } = useStore();
+  const isBusiness = accountType === 'business';
+  const [fullName, setFullName] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+
+    if (!isSupabaseClientConfigured()) {
+      setError('Authentication service is temporarily unavailable. Please try again later.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const supabase = createSupabaseBrowser();
+      if (mode === 'login') {
+        const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+        if (err) throw err;
+        await refreshUser();
+        showToast('Signed in');
+        const next = new URLSearchParams(window.location.search).get('next');
+        if (next && next.startsWith('/') && !next.startsWith('//')) {
+          router.push(next);
+        } else {
+          router.push(isBusiness ? '/business/dashboard' : '/account');
+        }
+      } else if (mode === 'register') {
+        const { data, error: err } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            data: {
+              full_name: fullName,
+              company_name: companyName || undefined,
+              account_type: accountType,
+            },
+          },
+        });
+        if (err) throw err;
+        if (data.session) {
+          await refreshUser();
+          router.push(isBusiness ? '/business/dashboard' : '/account');
+        } else {
+          setNotice('Account created. Please check your email inbox to confirm your address before signing in.');
+        }
+      } else {
+        const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/account/settings`,
+        });
+        if (err) throw err;
+        setNotice('Password reset instructions have been sent to your email address.');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Request failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const title =
+    mode === 'login'
+      ? isBusiness
+        ? 'Business Portal Sign In'
+        : 'Welcome back.'
+      : mode === 'register'
+        ? isBusiness
+          ? 'Register Business Account'
+          : 'Create your account.'
+        : 'Reset your password.';
+
+  const subtitle =
+    mode === 'login'
+      ? isBusiness
+        ? 'Access wholesale quotes, distributor status, and business enquiries.'
+        : 'Sign in to track orders, manage addresses, and view your preferences.'
+      : mode === 'register'
+        ? isBusiness
+          ? 'Create a trade account for wholesale, distribution, private label, or export enquiries.'
+          : 'Create an account for faster checkout, order tracking, and saved addresses.'
+        : 'Enter your email address and we will send you a secure password reset link.';
+
+  return (
+    <main className="zc-page-main">
+      <SiteHeader />
+      <section className="page-shell section-pad-tight">
+        <div className="panel-card auth-card">
+          <p className="eyebrow" style={{ marginBottom: 10 }}>
+            <span />
+            {isBusiness ? 'ZEROCAFF BUSINESS' : 'ZEROCAFF ACCOUNT'}
+          </p>
+          <h1 className="page-serif-title" style={{ fontSize: 34, marginBottom: 10 }}>
+            {title}
+          </h1>
+          <p className="muted-copy" style={{ marginBottom: 24, lineHeight: 1.7 }}>
+            {subtitle}
+          </p>
+
+          <form onSubmit={handleSubmit} className="auth-form">
+            {mode === 'register' && (
+              <>
+                <label className="form-field">
+                  <span>Full Name *</span>
+                  <input required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
+                </label>
+                {isBusiness && (
+                  <label className="form-field">
+                    <span>Company Name *</span>
+                    <input required value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
+                  </label>
+                )}
+              </>
+            )}
+
+            <label className="form-field">
+              <span>Email Address *</span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                placeholder="you@example.com"
+              />
+            </label>
+
+            {mode !== 'forgot' && (
+              <label className="form-field">
+                <span>Password *</span>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                />
+              </label>
+            )}
+
+            {error && <div className="inline-notice inline-notice-error">{error}</div>}
+            {notice && <div className="inline-notice inline-notice-ok">{notice}</div>}
+
+            <button type="submit" className="button button-gold" style={{ width: '100%', marginTop: 8 }} disabled={loading}>
+              {loading
+                ? 'Please wait...'
+                : mode === 'login'
+                  ? 'Sign In'
+                  : mode === 'register'
+                    ? 'Create Account'
+                    : 'Send Reset Link'}
+              <ArrowRight size={15} />
+            </button>
+          </form>
+
+          <div className="zc-auth-links">
+            {mode === 'login' && (
+              <>
+                <Link href="/forgot-password">Forgot password?</Link>
+                <Link href={isBusiness ? '/business/register' : '/register'}>
+                  Create {isBusiness ? 'business' : 'customer'} account
+                </Link>
+              </>
+            )}
+            {mode === 'register' && (
+              <Link href={isBusiness ? '/business/login' : '/login'}>
+                Already have an account? Sign in
+              </Link>
+            )}
+            {mode === 'forgot' && (
+              <Link href="/login">Back to sign in</Link>
+            )}
+          </div>
+        </div>
+      </section>
+      <SiteFooter />
+      <CartDrawer />
+    </main>
+  );
+}

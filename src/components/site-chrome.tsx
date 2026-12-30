@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import {
   ArrowRight,
+  ChevronDown,
   Facebook,
+  Heart,
   Instagram,
   Linkedin,
   Menu,
@@ -25,10 +27,11 @@ import {
 import { useStore } from '@/components/store-context';
 
 export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
-  const { cartCount, setCartOpen, t, user } = useStore();
+  const { cartCount, wishlistCount, setCartOpen, t, user } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const prefix = homeAnchors ? '' : '/';
+  const closeMenu = () => setMobileMenuOpen(false);
+  const homePrefix = homeAnchors ? '' : '/';
 
   function renderControls() {
     return (
@@ -36,17 +39,78 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
         <GlobalSelectorTrigger variant="header" />
         <Link
           className="account-icon-link"
-          href={user?.role === 'admin' ? '/admin' : '/account'}
-          aria-label={user ? `${t.account} (${user.email})` : t.account}
-          title={user?.role === 'admin' ? t.admin : t.account}
+          href="/wishlist"
+          aria-label={`Wishlist, ${wishlistCount} saved items`}
+          title="Wishlist"
+          style={{ position: 'relative' }}
+          onClick={closeMenu}
         >
-          <UserRound size={17} strokeWidth={1.7} />
+          <Heart size={16} strokeWidth={1.7} />
+          {wishlistCount > 0 && (
+            <span
+              style={{
+                position: 'absolute',
+                top: -4,
+                right: -5,
+                fontSize: 8,
+                fontWeight: 700,
+                background: '#c9a849',
+                color: '#080808',
+                borderRadius: 999,
+                minWidth: 14,
+                height: 14,
+                display: 'grid',
+                placeItems: 'center',
+                padding: '0 3px',
+              }}
+            >
+              {wishlistCount}
+            </span>
+          )}
         </Link>
+
+        <div className="zc-nav-group" style={{ height: 'auto' }}>
+          <Link
+            className="account-icon-link"
+            href={user?.role === 'admin' ? '/admin' : '/account'}
+            aria-label={user ? `${t.account} (${user.email})` : t.account}
+            title={user?.role === 'admin' ? t.admin : t.account}
+            onClick={closeMenu}
+          >
+            <UserRound size={17} strokeWidth={1.7} />
+          </Link>
+          <div className="zc-nav-dropdown" style={{ left: 'auto', right: 0, minWidth: 210 }}>
+            <span className="zc-mega-col-title">My Account</span>
+            {user ? (
+              <>
+                <Link href="/account" onClick={closeMenu}>Dashboard</Link>
+                <Link href="/account/profile" onClick={closeMenu}>My Profile</Link>
+                <Link href="/account/orders" onClick={closeMenu}>My Orders</Link>
+                <Link href="/account/addresses" onClick={closeMenu}>Addresses</Link>
+                <Link href="/account/reviews" onClick={closeMenu}>My Reviews</Link>
+                <Link href="/account/subscriptions" onClick={closeMenu}>My Subscriptions</Link>
+                <Link href="/account/settings" onClick={closeMenu}>Account Settings</Link>
+                {user.role === 'admin' && (
+                  <Link href="/admin" onClick={closeMenu}>Admin Panel</Link>
+                )}
+              </>
+            ) : (
+              <>
+                <Link href="/login" onClick={closeMenu}>Sign In</Link>
+                <Link href="/register" onClick={closeMenu}>Create Account</Link>
+                <Link href="/forgot-password" onClick={closeMenu}>Forgot Password</Link>
+                <Link href="/account" onClick={closeMenu}>Account Overview</Link>
+                <Link href="/business/login" onClick={closeMenu}>Business Portal Login</Link>
+              </>
+            )}
+          </div>
+        </div>
+
         <button
           type="button"
           className="bag-button"
           onClick={() => {
-            setMobileMenuOpen(false);
+            closeMenu();
             setCartOpen(true);
           }}
           aria-label={`${t.bag}, ${cartCount} items`}
@@ -69,20 +133,123 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
             ZEROCAFF<span>SAY NO TO CAFFEINE</span>
           </span>
         </Link>
+
         <nav className={`main-nav ${mobileMenuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
-          <Link href={`${prefix}#shop`} onClick={() => setMobileMenuOpen(false)}>
-            {t.shop}
-          </Link>
-          <Link href={`${prefix}#story`} onClick={() => setMobileMenuOpen(false)}>
-            {t.story}
-          </Link>
-          <Link href={`${prefix}#ritual`} onClick={() => setMobileMenuOpen(false)}>
-            {t.ritual}
-          </Link>
-          <Link href={`${prefix}#faq`} onClick={() => setMobileMenuOpen(false)}>
-            {t.faq}
-          </Link>
+          {/* Shop Mega Menu */}
+          <div className="zc-nav-group">
+            <button type="button" className="zc-nav-trigger">
+              <span>Shop</span>
+              <ChevronDown size={12} aria-hidden="true" />
+            </button>
+            <div className="zc-nav-dropdown">
+              <div className="zc-mega-grid">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span className="zc-mega-col-title">Collections</span>
+                  <Link href="/shop" onClick={closeMenu}>Shop All</Link>
+                  <Link href="/shop/coffee" onClick={closeMenu}>Coffee Collection</Link>
+                  <Link href="/shop/best-sellers" onClick={closeMenu}>Best Sellers</Link>
+                  <Link href="/shop/new-arrivals" onClick={closeMenu}>New Arrivals</Link>
+                  <Link href="/collections/bundles" onClick={closeMenu}>Bundles</Link>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span className="zc-mega-col-title">Shopping</span>
+                  <Link href="/compare" onClick={closeMenu}>Compare Products</Link>
+                  <Link href="/subscriptions" onClick={closeMenu}>Subscriptions</Link>
+                  <Link href="/wishlist" onClick={closeMenu}>Wishlist</Link>
+                  <Link href="/cart" onClick={closeMenu}>Shopping Cart</Link>
+                  <Link href="/checkout" onClick={closeMenu}>Checkout</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Explore & About ZEROCAFF Mega Menu */}
+          <div className="zc-nav-group">
+            <button type="button" className="zc-nav-trigger">
+              <span>Explore</span>
+              <ChevronDown size={12} aria-hidden="true" />
+            </button>
+            <div className="zc-nav-dropdown">
+              <div className="zc-mega-grid">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span className="zc-mega-col-title">About ZEROCAFF</span>
+                  <Link href="/about" onClick={closeMenu}>About Us</Link>
+                  <Link href="/our-story" onClick={closeMenu}>Our Story</Link>
+                  <Link href="/mission-vision" onClick={closeMenu}>Mission &amp; Vision</Link>
+                  <Link href="/why-zerocaff" onClick={closeMenu}>Why ZEROCAFF</Link>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span className="zc-mega-col-title">Craft &amp; Standards</span>
+                  <Link href="/ingredients" onClick={closeMenu}>Our Ingredients</Link>
+                  <Link href="/manufacturing" onClick={closeMenu}>Manufacturing</Link>
+                  <Link href="/quality" onClick={closeMenu}>Quality Assurance</Link>
+                  <Link href="/certifications" onClick={closeMenu}>Certifications</Link>
+                  <Link href={`${homePrefix}#film`} onClick={closeMenu}>Recipes &amp; Films</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Business Mega Menu */}
+          <div className="zc-nav-group">
+            <button type="button" className="zc-nav-trigger">
+              <span>Business</span>
+              <ChevronDown size={12} aria-hidden="true" />
+            </button>
+            <div className="zc-nav-dropdown">
+              <div className="zc-mega-grid">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span className="zc-mega-col-title">Trade Programmes</span>
+                  <Link href="/business" onClick={closeMenu}>B2B Overview</Link>
+                  <Link href="/business/wholesale" onClick={closeMenu}>Wholesale</Link>
+                  <Link href="/business/distributor" onClick={closeMenu}>Become a Distributor</Link>
+                  <Link href="/business/partner" onClick={closeMenu}>Become a Partner</Link>
+                  <Link href="/business/private-label" onClick={closeMenu}>Private Label</Link>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span className="zc-mega-col-title">Export &amp; Portal</span>
+                  <Link href="/business/export" onClick={closeMenu}>Export &amp; Import</Link>
+                  <Link href="/business/request-quote" onClick={closeMenu}>Request a Quote</Link>
+                  <Link href="/business/register" onClick={closeMenu}>Business Registration</Link>
+                  <Link href="/business/login" onClick={closeMenu}>Business Login</Link>
+                  <Link href="/business/dashboard" onClick={closeMenu}>Business Dashboard</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Global Menu */}
+          <div className="zc-nav-group">
+            <button type="button" className="zc-nav-trigger">
+              <span>Global</span>
+              <ChevronDown size={12} aria-hidden="true" />
+            </button>
+            <div className="zc-nav-dropdown">
+              <span className="zc-mega-col-title">International</span>
+              <Link href="/global" onClick={closeMenu}>Global Presence</Link>
+              <Link href="/countries" onClick={closeMenu}>Country Directory (195)</Link>
+              <Link href="/shipping" onClick={closeMenu}>International Shipping</Link>
+              <Link href="/global/partners" onClick={closeMenu}>Regional Partners</Link>
+            </div>
+          </div>
+
+          {/* Support Menu */}
+          <div className="zc-nav-group">
+            <button type="button" className="zc-nav-trigger">
+              <span>Support</span>
+              <ChevronDown size={12} aria-hidden="true" />
+            </button>
+            <div className="zc-nav-dropdown">
+              <span className="zc-mega-col-title">Help &amp; Orders</span>
+              <Link href="/contact" onClick={closeMenu}>Contact Us</Link>
+              <Link href="/account/orders" onClick={closeMenu}>Track Order</Link>
+              <Link href="/shipping" onClick={closeMenu}>Shipping Guide</Link>
+              <Link href="/refunds" onClick={closeMenu}>Returns &amp; Refunds</Link>
+              <Link href={`${homePrefix}#faq`} onClick={closeMenu}>FAQs</Link>
+            </div>
+          </div>
         </nav>
+
         <div className="desktop-controls">{renderControls()}</div>
         <button
           type="button"
@@ -158,44 +325,80 @@ export function SiteFooter() {
         <p className="zc-footer-tagline">{siteConfig.tagline}</p>
       </div>
 
-      <div className="zc-footer-columns" aria-label="Footer navigation">
+      <div className="zc-footer-columns zc-footer-columns-6" aria-label="Footer navigation">
         <div className="zc-footer-col">
           <h3>EXPLORE</h3>
           <ul>
-            <li><Link href="/#shop">Shop All</Link></li>
-            <li><Link href="/#story">Our Story</Link></li>
-            <li><Link href="/#ritual">Why ZEROCAFF</Link></li>
-            <li><Link href="/#film">Recipes</Link></li>
+            <li><Link href="/">Homepage</Link></li>
+            <li><Link href="/shop">Shop All</Link></li>
+            <li><Link href="/collections/bundles">Bundles</Link></li>
+            <li><Link href="/compare">Product Comparison</Link></li>
+            <li><Link href="/subscriptions">Subscriptions</Link></li>
+            <li><Link href="/#film">Recipes &amp; Films</Link></li>
+          </ul>
+        </div>
+
+        <div className="zc-footer-col">
+          <h3>ABOUT ZEROCAFF</h3>
+          <ul>
+            <li><Link href="/about">About Us</Link></li>
+            <li><Link href="/our-story">Our Story</Link></li>
+            <li><Link href="/mission-vision">Mission &amp; Vision</Link></li>
+            <li><Link href="/why-zerocaff">Why ZEROCAFF</Link></li>
+            <li><Link href="/ingredients">Our Ingredients</Link></li>
+            <li><Link href="/manufacturing">Manufacturing</Link></li>
+            <li><Link href="/quality">Quality Assurance</Link></li>
+            <li><Link href="/certifications">Certifications</Link></li>
+          </ul>
+        </div>
+
+        <div className="zc-footer-col">
+          <h3>SHOP</h3>
+          <ul>
+            <li><Link href="/shop/coffee">Coffee Collection</Link></li>
+            <li><Link href="/shop/best-sellers">Best Sellers</Link></li>
+            <li><Link href="/shop/new-arrivals">New Arrivals</Link></li>
+            <li><Link href="/wishlist">Wishlist</Link></li>
+            <li><Link href="/cart">Cart</Link></li>
+            <li><Link href="/checkout">Checkout</Link></li>
           </ul>
         </div>
 
         <div className="zc-footer-col">
           <h3>BUSINESS</h3>
           <ul>
-            <li><Link href="/contact?subject=Wholesale">Wholesale</Link></li>
-            <li><Link href="/contact?subject=Distributors">Distributors</Link></li>
-            <li><Link href="/contact?subject=Private%20Label">Private Label</Link></li>
-            <li><Link href="/contact?subject=Export%20Enquiries">Export Enquiries</Link></li>
-          </ul>
-        </div>
-
-        <div className="zc-footer-col">
-          <h3>SUPPORT</h3>
-          <ul>
-            <li><Link href="/contact">Contact Us</Link></li>
-            <li><Link href="/contact?subject=Help%20Center">Help Center</Link></li>
-            <li><Link href="/account">Order Tracking</Link></li>
-            <li><Link href="/#faq">FAQs</Link></li>
+            <li><Link href="/business">B2B Overview</Link></li>
+            <li><Link href="/business/wholesale">Wholesale</Link></li>
+            <li><Link href="/business/distributor">Become a Distributor</Link></li>
+            <li><Link href="/business/partner">Become a Partner</Link></li>
+            <li><Link href="/business/private-label">Private Label</Link></li>
+            <li><Link href="/business/export">Export &amp; Import</Link></li>
+            <li><Link href="/business/request-quote">Request a Quote</Link></li>
+            <li><Link href="/business/dashboard">Business Dashboard</Link></li>
           </ul>
         </div>
 
         <div className="zc-footer-col">
           <h3>GLOBAL</h3>
           <ul>
-            <li><Link href="/shipping#worldwide">Worldwide Presence</Link></li>
-            <li><Link href="/shipping#countries">Countries</Link></li>
-            <li><Link href="/shipping">Shipping</Link></li>
-            <li><Link href="/contact?subject=Global%20Partners">Global Partners</Link></li>
+            <li><Link href="/global">Worldwide Presence</Link></li>
+            <li><Link href="/countries">Countries (195)</Link></li>
+            <li><Link href="/shipping">International Shipping</Link></li>
+            <li><Link href="/global/partners">Regional Partners</Link></li>
+          </ul>
+        </div>
+
+        <div className="zc-footer-col">
+          <h3>SUPPORT &amp; ACCOUNT</h3>
+          <ul>
+            <li><Link href="/contact">Contact Us</Link></li>
+            <li><Link href="/account">My Account</Link></li>
+            <li><Link href="/account/orders">Order Tracking</Link></li>
+            <li><Link href="/account/reviews">My Reviews</Link></li>
+            <li><Link href="/refunds">Returns &amp; Refunds</Link></li>
+            <li><Link href="/login">Sign In</Link></li>
+            <li><Link href="/register">Register</Link></li>
+            <li><Link href="/#faq">FAQs</Link></li>
           </ul>
         </div>
       </div>
@@ -337,7 +540,7 @@ export function CartDrawer() {
             <ShoppingBag size={34} strokeWidth={1.2} />
             <p>{t.emptyBag}</p>
             <Link
-              href="/#shop"
+              href="/shop"
               className="button button-dark"
               onClick={() => setCartOpen(false)}
             >
@@ -351,7 +554,7 @@ export function CartDrawer() {
               {cartItems.map(({ id, quantity, product }) => (
                 <div className="cart-line" key={id}>
                   <Link
-                    href={`/products/${product.slug}`}
+                    href={`/product/${product.slug}`}
                     className="cart-thumb"
                     onClick={() => setCartOpen(false)}
                   >
@@ -359,7 +562,7 @@ export function CartDrawer() {
                   </Link>
                   <div className="cart-line-info">
                     <Link
-                      href={`/products/${product.slug}`}
+                      href={`/product/${product.slug}`}
                       onClick={() => setCartOpen(false)}
                     >
                       <h3>{product.name}</h3>
@@ -400,6 +603,14 @@ export function CartDrawer() {
                 <strong>{formatMoney(subtotalInrPaise / 100)}</strong>
               </div>
               <p>{t.checkoutNote}</p>
+              <Link
+                href="/cart"
+                className="button button-outline checkout-cta-link"
+                style={{ marginBottom: 10 }}
+                onClick={() => setCartOpen(false)}
+              >
+                View Cart
+              </Link>
               <Link
                 href="/checkout"
                 className="button button-dark checkout-cta-link"

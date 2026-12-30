@@ -182,7 +182,7 @@ export default function DashboardView() {
               value={customStart}
               onChange={(e) => setCustomDates(e.target.value, customEnd)}
             />
-            <span style={{ color: '#a69d8b' }}>to</span>
+            <span style={{ color: '#b1ada4' }}>to</span>
             <input
               type="date"
               className="zc-input"
@@ -262,27 +262,27 @@ export default function DashboardView() {
               <ComposedChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                 <defs>
                   <linearGradient id="zc-gold-area" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#f3c862" stopOpacity={0.34} />
-                    <stop offset="100%" stopColor="#f3c862" stopOpacity={0.0} />
+                    <stop offset="0%" stopColor="#dbb94e" stopOpacity={0.34} />
+                    <stop offset="100%" stopColor="#dbb94e" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="rgba(229,183,82,0.12)" vertical={false} />
-                <XAxis dataKey="label" stroke="#a69d8b" tick={{ fill: '#a69d8b', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis stroke="#a69d8b" tick={{ fill: '#a69d8b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${Math.round(v / 1000)}K`} />
+                <CartesianGrid stroke="rgba(201,168,73,0.12)" vertical={false} />
+                <XAxis dataKey="label" stroke="#b1ada4" tick={{ fill: '#b1ada4', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis stroke="#b1ada4" tick={{ fill: '#b1ada4', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${Math.round(v / 1000)}K`} />
                 <Tooltip
                   contentStyle={{
-                    background: '#13100b',
-                    border: '1px solid rgba(229,183,82,0.55)',
+                    background: '#0d0c0a',
+                    border: '1px solid rgba(201,168,73,0.55)',
                     borderRadius: 10,
                     fontSize: 12,
                   }}
-                  labelStyle={{ color: '#f7d67e', marginBottom: 4 }}
+                  labelStyle={{ color: '#dbb94e', marginBottom: 4 }}
                   formatter={(value, name) => {
                     const num = Number(value ?? 0);
                     return name === 'Revenue' ? [formatMoney(num), 'Revenue'] : [num, 'Orders'];
                   }}
                 />
-                <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#f7d67e" strokeWidth={2.6} fill="url(#zc-gold-area)" dot={{ r: 3.5, fill: '#f7d67e', stroke: '#141008', strokeWidth: 1.5 }} />
+                <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#dbb94e" strokeWidth={2.6} fill="url(#zc-gold-area)" dot={{ r: 3.5, fill: '#dbb94e', stroke: '#080808', strokeWidth: 1.5 }} />
                 <Line type="monotone" dataKey="orders" name="Orders" stroke="#b9b2a4" strokeWidth={2} dot={{ r: 3, fill: '#d6cebf' }} />
               </ComposedChart>
             </ResponsiveContainer>
@@ -302,7 +302,7 @@ export default function DashboardView() {
             <WorldMap hotspots={countrySales} />
             <div className="zc-country-list">
               {countrySales.length === 0 ? (
-                <p style={{ fontSize: 12, color: '#a69d8b' }}>No live orders yet.</p>
+                <p style={{ fontSize: 12, color: '#b1ada4' }}>No live orders yet.</p>
               ) : (
                 countrySales.slice(0, 6).map((c) => (
                   <div key={c.code} className="zc-country-row">
@@ -370,7 +370,7 @@ export default function DashboardView() {
               <tbody>
                 {orders.length === 0 ? (
                   <tr>
-                    <td colSpan={6} style={{ textAlign: 'center', color: '#a69d8b', padding: '24px 10px' }}>
+                    <td colSpan={6} style={{ textAlign: 'center', color: '#b1ada4', padding: '24px 10px' }}>
                       No orders placed yet. Real orders from checkout will appear here automatically.
                     </td>
                   </tr>
@@ -390,7 +390,7 @@ export default function DashboardView() {
                       <td>
                         <span className={`zc-badge zc-badge-${order.status}`}>{order.status}</span>
                       </td>
-                      <td style={{ color: '#a69d8b', whiteSpace: 'nowrap' }}>
+                      <td style={{ color: '#b1ada4', whiteSpace: 'nowrap' }}>
                         {new Date(order.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                       </td>
                     </tr>
@@ -417,11 +417,11 @@ export default function DashboardView() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                     <strong>{p.name}</strong>
-                    <span style={{ fontSize: 11, color: '#f7d67e', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: 11, color: '#dbb94e', whiteSpace: 'nowrap' }}>
                       {formatMoney(p.revenueInr)}
                     </span>
                   </div>
-                  <span style={{ fontSize: 11, color: '#a69d8b' }}>{p.unitsSold} sold</span>
+                  <span style={{ fontSize: 11, color: '#b1ada4' }}>{p.unitsSold} sold</span>
                   <div className="zc-progress-track">
                     <div className="zc-progress-fill" style={{ width: `${Math.round((p.unitsSold / maxUnits) * 100)}%` }} />
                   </div>

@@ -68,8 +68,8 @@ export default function WorldMap({
       <defs>
         <radialGradient id="zc-hotspot-glow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#fde68a" stopOpacity="1" />
-          <stop offset="45%" stopColor="#e5b752" stopOpacity="0.65" />
-          <stop offset="100%" stopColor="#e5b752" stopOpacity="0" />
+          <stop offset="45%" stopColor="#c9a849" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#c9a849" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -79,7 +79,7 @@ export default function WorldMap({
             key={p.key}
             d={p.d}
             fill="#2c261d"
-            stroke="rgba(229, 183, 82, 0.24)"
+            stroke="rgba(201,168,73, 0.24)"
             strokeWidth="0.55"
           />
         ))}
@@ -89,7 +89,7 @@ export default function WorldMap({
         {markers.map((m) => (
           <g key={m.code}>
             <circle cx={m.x} cy={m.y} r={14} fill="url(#zc-hotspot-glow)" />
-            <circle cx={m.x} cy={m.y} r={3.6} fill="#f7d67e" stroke="#141008" strokeWidth="1" />
+            <circle cx={m.x} cy={m.y} r={3.6} fill="#dbb94e" stroke="#080808" strokeWidth="1" />
             <title>
               {m.name}
               {m.share !== undefined ? ` — ${m.share}%` : ''}

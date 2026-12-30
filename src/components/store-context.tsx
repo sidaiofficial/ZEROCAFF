@@ -57,6 +57,10 @@ type StoreContextValue = {
   updateQuantity: (slug: string, delta: number) => void;
   removeFromBag: (slug: string) => void;
   clearCart: () => void;
+  wishlist: string[];
+  wishlistCount: number;
+  isWishlisted: (slug: string) => boolean;
+  toggleWishlist: (slug: string) => void;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
   selectorOpen: boolean;
@@ -100,6 +104,7 @@ export function StoreProvider({
     },
   );
   const [cart, setCart] = useState<CartLine[]>([]);
+  const [wishlist, setWishlist] = useState<string[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [toast, setToast] = useState('');
@@ -138,6 +143,13 @@ export function StoreProvider({
             );
           }
         }
+        const savedWishlist = window.localStorage.getItem('zc-wishlist');
+        if (savedWishlist) {
+          const parsedW = JSON.parse(savedWishlist) as string[];
+          if (Array.isArray(parsedW)) {
+            setWishlist(parsedW.filter((s) => typeof s === 'string'));
+          }
+        }
       } catch {
         window.localStorage.removeItem('zc-cart');
       }
@@ -156,6 +168,11 @@ export function StoreProvider({
     if (!hydrated) return;
     window.localStorage.setItem('zc-cart', JSON.stringify(cart));
   }, [cart, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    window.localStorage.setItem('zc-wishlist', JSON.stringify(wishlist));
+  }, [wishlist, hydrated]);
 
   const refreshExchangeRates = useCallback(async () => {
     try {
@@ -340,6 +357,22 @@ export function StoreProvider({
     setCart([]);
   }, []);
 
+  const isWishlisted = useCallback(
+    (slug: string) => wishlist.includes(slug),
+    [wishlist],
+  );
+
+  const toggleWishlist = useCallback(
+    (slug: string) => {
+      setWishlist((current) => {
+        const exists = current.includes(slug);
+        showToast(exists ? 'Removed from wishlist' : 'Saved to wishlist');
+        return exists ? current.filter((s) => s !== slug) : [...current, slug];
+      });
+    },
+    [showToast],
+  );
+
   const cartItems = useMemo(
     () =>
       cart
@@ -380,6 +413,10 @@ export function StoreProvider({
       updateQuantity,
       removeFromBag,
       clearCart,
+      wishlist,
+      wishlistCount: wishlist.length,
+      isWishlisted,
+      toggleWishlist,
       cartOpen,
       setCartOpen,
       selectorOpen,
@@ -411,6 +448,9 @@ export function StoreProvider({
       updateQuantity,
       removeFromBag,
       clearCart,
+      wishlist,
+      isWishlisted,
+      toggleWishlist,
       cartOpen,
       selectorOpen,
       showToast,
