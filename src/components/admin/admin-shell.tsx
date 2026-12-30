@@ -338,9 +338,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
         <div className={`zc-mode-banner ${meta.mode === 'live' ? 'is-live' : ''}`}>
           <span>
             {meta.mode === 'live'
-              ? 'Live Database Connected — Reading & writing directly to Supabase (iugattqolfivskiulqxh).'
+              ? 'Live Database Connected — Reading & writing live store data.'
               : meta.schemaMissingTables
-                ? 'Database Setup Incomplete — Run Supabase SQL migrations to connect live store data.'
+                ? 'Database Setup Incomplete — Complete database migrations to connect live store data.'
                 : 'Admin Sign-In Required — Sign in with an admin account to view and manage live store data.'}
           </span>
           {meta.mode !== 'live' && (

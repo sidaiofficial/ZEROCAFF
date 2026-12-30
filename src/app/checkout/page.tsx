@@ -506,7 +506,7 @@ export default function CheckoutPage() {
                   <div className="inline-notice inline-notice-warn">
                     <AlertCircle size={16} />
                     <span>
-                      Live environment keys are not configured yet on this server ({!quoteData.paymentsReady.database ? 'Supabase' : ''}{!quoteData.paymentsReady.database && !quoteData.paymentsReady.razorpay ? ' & ' : ''}{paymentMethod === 'razorpay' && !quoteData.paymentsReady.razorpay ? 'Razorpay' : ''}). Add credentials to <code>.env.local</code> or Vercel Environment Variables to accept live orders.
+                      Live payments are temporarily unavailable on this server ({!quoteData.paymentsReady.database ? 'database' : ''}{!quoteData.paymentsReady.database && !quoteData.paymentsReady.razorpay ? ' & ' : ''}{paymentMethod === 'razorpay' && !quoteData.paymentsReady.razorpay ? 'payment gateway' : ''}). Please contact support or try again shortly.
                     </span>
                   </div>
                 )}

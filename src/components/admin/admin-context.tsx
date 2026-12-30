@@ -467,10 +467,10 @@ export function AdminProvider({
           });
           if (!res.ok) {
             const j = (await res.json().catch(() => ({}))) as { error?: string };
-            notify(j.error || 'Could not persist country update to Supabase', 'error');
+            notify(j.error || 'Could not save country update.', 'error');
             return;
           }
-          notify(`Saved ${upper} to Supabase`);
+          notify(`Saved ${upper}`);
           return;
         } catch {
           notify('Network error saving country', 'error');

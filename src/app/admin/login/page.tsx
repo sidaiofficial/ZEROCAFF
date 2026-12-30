@@ -20,7 +20,7 @@ export default function AdminLoginPage() {
   async function handleSignIn(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!isSupabaseClientConfigured()) {
-      setError('Supabase environment variables are not configured.');
+      setError('Authentication service is not configured yet.');
       return;
     }
     setLoading(true);

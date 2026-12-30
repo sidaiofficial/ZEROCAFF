@@ -231,7 +231,7 @@ export default function AccountClient() {
           <div className="panel-card auth-card">
             {!configured && (
               <div className="inline-notice inline-notice-warn" style={{ marginBottom: 20 }}>
-                Supabase Auth keys (<code>NEXT_PUBLIC_SUPABASE_URL</code> &amp; <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>) are not configured yet. Add them to <code>.env.local</code> to enable sign-in, accounts, and order tracking.
+                Sign-in and order tracking are temporarily unavailable while account services are being configured.
               </div>
             )}
             <div className="auth-tabs">

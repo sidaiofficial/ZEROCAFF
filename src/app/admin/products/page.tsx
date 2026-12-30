@@ -134,7 +134,7 @@ export default function ProductsPage() {
       if (res.ok) {
         const json = (await res.json()) as { url: string };
         setEditingImages((prev) => [...prev, json.url]);
-        notify('Uploaded to Supabase Storage');
+        notify('Image uploaded');
       } else {
         const err = (await res.json().catch(() => ({}))) as { error?: string };
         notify(err.error || 'Image upload failed. Please sign in as admin and try again.', 'error');
@@ -185,7 +185,7 @@ export default function ProductsPage() {
       <div className="zc-page-head">
         <div>
           <h1>Products Management</h1>
-          <p>Manage SKUs, compliance specs, HS codes, weights, market pricing, and Supabase Storage media.</p>
+          <p>Manage SKUs, compliance specs, HS codes, weights, market pricing, and product media.</p>
         </div>
         <div className="zc-toolbar-group">
           <button
@@ -408,7 +408,7 @@ export default function ProductsPage() {
             </div>
 
             <div className="zc-field">
-              <label>Product Images (Supabase Storage)</label>
+              <label>Product Images</label>
               <div className="zc-toolbar-group">
                 <label className="zc-btn zc-btn-outline zc-btn-sm">
                   <Upload size={13} /> {uploading ? 'Uploading...' : 'Upload Image'}

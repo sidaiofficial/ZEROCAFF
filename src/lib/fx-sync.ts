@@ -120,7 +120,7 @@ export async function syncExchangeRates(): Promise<
   if (!isSupabaseAdminConfigured()) {
     return {
       ok: false,
-      error: 'Supabase service role environment variables are not configured.',
+      error: 'Database service credentials are not configured.',
       status: 503,
     };
   }

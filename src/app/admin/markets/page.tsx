@@ -102,7 +102,7 @@ export default function GlobalMarketsDirectoryPage() {
     setSyncing(true);
     try {
       const res = await fetch('/api/admin/exchange-rates/sync', { method: 'POST' });
-      if (res.ok) notify('Live FX rates synced to Supabase');
+      if (res.ok) notify('Live FX rates synced');
       else {
         const j = (await res.json().catch(() => ({}))) as { error?: string };
         notify(j.error || 'Run schema + sign in as admin to persist FX sync', 'info');
@@ -138,7 +138,7 @@ export default function GlobalMarketsDirectoryPage() {
       <div className="zc-page-head">
         <div>
           <h1>Worldwide 195 Country Management</h1>
-          <p>193 UN Member States + Holy See (VA) + State of Palestine (PS) — real SVG national flags, independent launch controls, and Supabase-synced compliance.</p>
+          <p>193 UN Member States + Holy See (VA) + State of Palestine (PS) — real SVG national flags, independent launch controls, and live-synced compliance.</p>
         </div>
         <div className="zc-toolbar-group">
           <button type="button" className="zc-btn zc-btn-outline" onClick={handleExportCsv}>

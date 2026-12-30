@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
 
     if (uploadError) {
       return NextResponse.json(
-        { error: `Storage upload failed: ${uploadError.message}. Confirm product-images bucket exists in Supabase.` },
+        { error: `Storage upload failed: ${uploadError.message}. Confirm the product-images bucket exists.` },
         { status: 500 },
       );
     }

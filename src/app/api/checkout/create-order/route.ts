@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
 
   if (!isSupabaseAdminConfigured()) {
     return NextResponse.json(
-      { error: 'Order database is not configured yet. Add Supabase credentials to .env.local.' },
+      { error: 'Order database is not configured yet. Please contact support.' },
       { status: 503 },
     );
   }
@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
           await supabase.rpc('restore_product_stock', { p_product_id: r.productId, p_qty: r.quantity });
         }
         return NextResponse.json(
-          { error: 'Please run supabase/schema.sql in Supabase to seed active products before placing orders.' },
+          { error: 'Active products are not seeded in the database yet. Please contact support.' },
           { status: 503 },
         );
       }

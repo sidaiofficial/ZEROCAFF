@@ -61,7 +61,7 @@ export async function PATCH(
   }
 
   if (!isSupabaseAdminConfigured()) {
-    return NextResponse.json({ error: 'Supabase admin credentials not configured.' }, { status: 503 });
+    return NextResponse.json({ error: 'Database admin credentials are not configured.' }, { status: 503 });
   }
 
   try {

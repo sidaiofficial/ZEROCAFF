@@ -20,7 +20,7 @@ const policyContent: Record<
       },
       {
         heading: 'Infrastructure and payment processors',
-        body: 'We rely on trusted processors to operate reliably: Supabase (Postgres database, authentication, and image storage), Resend (transactional and double opt-in newsletter emails), Razorpay (PCI-DSS compliant payment processing), and Vercel (global CDN and hosting). We never store full card numbers on our servers.',
+        body: 'We rely on trusted processors to operate reliably: our encrypted cloud database, authentication, and media hosting provider, Resend (transactional and double opt-in newsletter emails), Razorpay (PCI-DSS compliant payment processing), and Vercel (global CDN and hosting). We never store full card numbers on our servers.',
       },
       {
         heading: 'Retention and your rights',

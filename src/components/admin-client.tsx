@@ -226,7 +226,7 @@ export default function AdminClient() {
       const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed.');
       setProductForm((prev) => ({ ...prev, imageUrls: [...prev.imageUrls, data.url!] }));
-      showToast('Image uploaded to Supabase Storage');
+      showToast('Image uploaded');
     } catch (err) {
       setErrorBanner(err instanceof Error ? err.message : 'Image upload failed.');
     } finally {
@@ -533,7 +533,7 @@ export default function AdminClient() {
               <label className="form-field"><span>Ingredients &amp; allergens</span><textarea rows={2} value={productForm.ingredientsEn} onChange={(e) => setProductForm((p) => ({ ...p, ingredientsEn: e.target.value }))} /></label>
 
               <div className="form-field">
-                <span>Product images (Supabase Storage)</span>
+                <span>Product images</span>
                 <label className="upload-btn">
                   <Upload size={14} /> {uploading ? 'Uploading...' : 'Upload image'}
                   <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={handleImageUpload} disabled={uploading} />
