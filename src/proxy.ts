@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { detectLocaleFromAcceptLanguage, isValidLocale, type LocaleCode } from '@/lib/i18n';
-import { getCountryMeta } from '@/lib/shipping';
+import { getWorldSelectorCountry } from '@/lib/world-selector';
 
 function detectVisitorDefaults(request: NextRequest): {
   locale: LocaleCode;
@@ -16,11 +16,11 @@ function detectVisitorDefaults(request: NextRequest): {
     .trim()
     .toUpperCase();
 
-  const meta = getCountryMeta(geoCountry) || getCountryMeta('IN')!;
+  const meta = getWorldSelectorCountry(geoCountry) || getWorldSelectorCountry('IN')!;
   const langFromHeader = detectLocaleFromAcceptLanguage(request.headers.get('accept-language') || '');
   return {
     country: meta.code,
-    currency: meta.defaultCurrency,
+    currency: meta.displayCurrency,
     locale: langFromHeader || meta.defaultLanguage,
   };
 }
@@ -115,6 +115,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|images/|videos/|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml).*)',
+    '/((?!_next/static|_next/image|images/|videos/|flags/|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml).*)',
   ],
 };

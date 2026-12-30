@@ -19,8 +19,10 @@ import {
   defaultShippingZones,
   findShippingZone,
   formatDeliveryEstimate,
+  getCountryMeta,
   supportedCountries,
 } from '@/lib/shipping';
+import { getWorldSelectorCountry } from '@/lib/world-selector';
 import { CartDrawer, SiteFooter, SiteHeader } from '@/components/site-chrome';
 import { useStore } from '@/components/store-context';
 
@@ -35,7 +37,9 @@ export default function ProductDetail({
   const { locale, currency, exchangeRates, country: activeCountry, formatMoney, addToBag, setCartOpen, t } = useStore();
   const [selectedImage, setSelectedImage] = useState(product.images[0] || product.image);
   const [quantity, setQuantity] = useState(1);
-  const [country, setCountry] = useState(activeCountry || 'IN');
+  const activeCountrySupported = Boolean(getCountryMeta(activeCountry));
+  const [country, setCountry] = useState(activeCountrySupported ? activeCountry : 'IN');
+  const activeWorldCountry = getWorldSelectorCountry(activeCountry);
 
   const localizedName = pickLocalized(product.nameMap, locale, product.name);
   const localizedSubtitle = pickLocalized(product.subtitleMap, locale, product.subtitle);
@@ -185,6 +189,11 @@ export default function ProductDetail({
                 ))}
               </select>
             </div>
+            {!activeCountrySupported && activeWorldCountry && (
+              <p style={{ fontSize: 11, color: '#8d6c2a', margin: '6px 0 0' }}>
+                Direct shipping to {activeWorldCountry.name} is coming soon. Showing estimate for an active destination above.
+              </p>
+            )}
             {shippingPreview && (
               <div className="pdp-shipping-meta">
                 <div>

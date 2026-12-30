@@ -13,7 +13,8 @@ import {
   Truck,
 } from 'lucide-react';
 import { formatMinorAmount, type CurrencyCode } from '@/lib/currency';
-import { supportedCountries } from '@/lib/shipping';
+import { getCountryMeta, supportedCountries } from '@/lib/shipping';
+import { getWorldSelectorCountry } from '@/lib/world-selector';
 import { CartDrawer, SiteFooter, SiteHeader } from '@/components/site-chrome';
 import { useStore } from '@/components/store-context';
 
@@ -89,7 +90,9 @@ export default function CheckoutPage() {
   const [city, setCity] = useState('');
   const [stateName, setStateName] = useState('');
   const [postalCode, setPostalCode] = useState('');
-  const [countryCode, setCountryCode] = useState(activeCountry || 'IN');
+  const activeCountrySupported = Boolean(getCountryMeta(activeCountry));
+  const activeWorldCountry = getWorldSelectorCountry(activeCountry);
+  const [countryCode, setCountryCode] = useState(activeCountrySupported ? activeCountry : 'IN');
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'cod'>('razorpay');
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
@@ -403,6 +406,11 @@ export default function CheckoutPage() {
                         </option>
                       ))}
                     </select>
+                    {!activeCountrySupported && activeWorldCountry && (
+                      <small style={{ color: '#8d6c2a', fontSize: 11, marginTop: 4 }}>
+                        Direct shipping to {activeWorldCountry.name} is pending approval. Choose an active shipping destination to check out.
+                      </small>
+                    )}
                   </label>
                 </div>
                 <label className="form-field">

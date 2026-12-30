@@ -338,6 +338,10 @@
 .global-selector-trigger.is-footer{background:rgba(255,255,255,.06);border-color:rgba(231,201,119,.35);color:#f3e6c0;min-height:28px;font-size:9px;margin-inline-start:10px}
 .global-selector-trigger.is-footer:hover{background:rgba(231,201,119,.18);border-color:var(--gold-light)}
 .gs-flag{font-size:14px;line-height:1}
+.gs-flag-img{display:inline-block;flex-shrink:0;width:26px;height:19px;aspect-ratio:4/3;object-fit:cover;border-radius:2px;border:1px solid rgba(23,21,18,.14);background:#eee}
+.gs-flag-img.is-sm{width:18px;height:13px;border-radius:2px}
+.gs-status-pill{font-style:normal;font-size:8px;padding:1px 5px;background:#efe9db;color:#746952;border:1px solid #d9cfb8;letter-spacing:.5px;font-weight:700;text-transform:uppercase;flex-shrink:0}
+.gs-status-pill.is-live{background:#e7f4ea;color:#1f6f3b;border-color:#b8dec3}
 .gs-code{letter-spacing:.8px}
 
 .gs-backdrop{position:fixed;inset:0;z-index:200;background:rgba(13,12,10,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px}

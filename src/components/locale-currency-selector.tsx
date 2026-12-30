@@ -4,13 +4,51 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, Globe2, RefreshCw, Search, X } from 'lucide-react';
 import { currencyOptions, type CurrencyCode } from '@/lib/currency';
 import { getLocaleMeta, localeOptions, type LocaleCode } from '@/lib/i18n';
-import { getCountryMeta, supportedCountries } from '@/lib/shipping';
+import {
+  getWorldSelectorCountry,
+  LOCALE_FLAG_CODES,
+  worldSelectorCountries,
+} from '@/lib/world-selector';
 import { useStore } from '@/components/store-context';
+
+function FlagBadge({
+  code,
+  alt,
+  fallback,
+  size = 'md',
+}: {
+  code: string;
+  alt: string;
+  fallback?: string;
+  size?: 'sm' | 'md';
+}) {
+  const lower = code.trim().toLowerCase();
+  const isKnownSvg = lower.length === 2 && lower !== 'eu';
+  if (!isKnownSvg) {
+    return (
+      <span className={size === 'sm' ? 'gs-flag' : 'gs-opt-flag'} aria-hidden="true">
+        {fallback || '🌍'}
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/flags/${lower}.svg`}
+      alt={alt}
+      width={size === 'sm' ? 18 : 26}
+      height={size === 'sm' ? 13 : 19}
+      loading="lazy"
+      decoding="async"
+      className={`gs-flag-img ${size === 'sm' ? 'is-sm' : ''}`}
+    />
+  );
+}
 
 export function GlobalSelectorTrigger({ variant = 'header' }: { variant?: 'header' | 'footer' }) {
   const { locale, currency, country, setSelectorOpen, t } = useStore();
   const localeMeta = getLocaleMeta(locale);
-  const countryMeta = getCountryMeta(country);
+  const countryMeta = getWorldSelectorCountry(country);
 
   return (
     <button
@@ -20,9 +58,12 @@ export function GlobalSelectorTrigger({ variant = 'header' }: { variant?: 'heade
       aria-label={`${t.selectorTitle}: ${countryMeta?.name ?? country}, ${localeMeta.native}, ${currency}`}
       title={t.selectorTitle}
     >
-      <span className="gs-flag" aria-hidden="true">
-        {countryMeta?.flag || localeMeta.flag}
-      </span>
+      <FlagBadge
+        code={countryMeta?.code || LOCALE_FLAG_CODES[locale]}
+        alt=""
+        fallback={localeMeta.flag}
+        size="sm"
+      />
       <span className="gs-code">
         {localeMeta.code.toUpperCase()} · {currency}
       </span>
@@ -71,13 +112,15 @@ export function GlobalSelectorModal() {
 
   const filteredCountries = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return supportedCountries;
-    return supportedCountries.filter(
+    if (!q) return worldSelectorCountries;
+    return worldSelectorCountries.filter(
       (c) =>
         c.name.toLowerCase().includes(q) ||
         c.code.toLowerCase().includes(q) ||
+        c.iso3.toLowerCase().includes(q) ||
         c.region.toLowerCase().includes(q) ||
-        c.defaultCurrency.toLowerCase().includes(q),
+        c.officialCurrencyCode.toLowerCase().includes(q) ||
+        c.displayCurrency.toLowerCase().includes(q),
     );
   }, [query]);
 
@@ -161,7 +204,7 @@ export function GlobalSelectorModal() {
               setQuery('');
             }}
           >
-            {t.country} ({supportedCountries.length})
+            {t.country} ({worldSelectorCountries.length})
           </button>
           <button
             type="button"
@@ -215,6 +258,10 @@ export function GlobalSelectorModal() {
           {tab === 'country' &&
             filteredCountries.map((c) => {
               const selected = draftCountry === c.code;
+              const currencyLabel =
+                c.officialCurrencyCode === c.displayCurrency
+                  ? c.displayCurrency
+                  : `${c.officialCurrencyCode} → ${c.displayCurrency}`;
               return (
                 <button
                   type="button"
@@ -222,15 +269,22 @@ export function GlobalSelectorModal() {
                   className={`gs-option ${selected ? 'is-selected' : ''}`}
                   onClick={() => {
                     setDraftCountry(c.code);
-                    setDraftCurrency(c.defaultCurrency);
+                    setDraftCurrency(c.displayCurrency);
                     setDraftLocale(c.defaultLanguage);
                   }}
                 >
-                  <span className="gs-opt-flag">{c.flag}</span>
+                  <FlagBadge code={c.code} alt={`${c.name} flag`} />
                   <span className="gs-opt-text">
-                    <strong>{c.name}</strong>
+                    <strong>
+                      {c.name}
+                      {!c.inActiveShippingZone && (
+                        <em className="gs-status-pill" title="Browsing enabled · shipping zone pending approval">
+                          Browse
+                        </em>
+                      )}
+                    </strong>
                     <small>
-                      {c.region} · {c.defaultCurrency} · {c.defaultLanguage.toUpperCase()}
+                      {c.region} · {currencyLabel} · {c.defaultLanguage.toUpperCase()}
                     </small>
                   </span>
                   {selected && <Check size={15} className="gs-opt-check" />}
@@ -250,7 +304,7 @@ export function GlobalSelectorModal() {
                     setDraftLocale(l.code);
                   }}
                 >
-                  <span className="gs-opt-flag">{l.flag}</span>
+                  <FlagBadge code={LOCALE_FLAG_CODES[l.code]} alt="" fallback={l.flag} />
                   <span className="gs-opt-text">
                     <strong>
                       {l.native} {l.dir === 'rtl' && <em className="gs-rtl-pill">RTL</em>}
@@ -275,7 +329,7 @@ export function GlobalSelectorModal() {
                   className={`gs-option ${selected ? 'is-selected' : ''}`}
                   onClick={() => setDraftCurrency(c.code)}
                 >
-                  <span className="gs-opt-flag">{c.flag}</span>
+                  <FlagBadge code={c.countryCode} alt="" fallback={c.flag} />
                   <span className="gs-opt-text">
                     <strong>
                       {c.code} · {c.symbol}
