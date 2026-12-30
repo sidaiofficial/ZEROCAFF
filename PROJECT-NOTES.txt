@@ -1,0 +1,6 @@
+ZEROCAFF storefront starter
+- Product design direction: minimalist premium black, warm gold, ivory and large editorial serif headlines.
+- Primary product: 250 g pouch. Display amount uses the ₹1,999 MRP printed on supplied artwork; verify actual online selling price.
+- Secondary 100 g jar: marked coming soon because no price is visible in the supplied image.
+- Currencies are demonstration display conversions only. Never use them for live checkout.
+- Checkout is intentionally disabled until payment provider approval, FX rates, taxes, shipping and legal pages are configured.

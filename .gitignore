@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+build
+.DS_Store
+.env*
+!.env.example
+.vercel
+*.tsbuildinfo
+
+# Duplicate root source videos (served from public/videos/)
+/ZEROCAFF.mp4
+/zerocaff-reel.mp4
