@@ -335,20 +335,18 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <div className={`zc-mode-banner ${meta.mode === 'live' ? 'is-live' : ''}`}>
-          <span>
-            {meta.mode === 'live'
-              ? 'Live Database Connected — Reading & writing live store data.'
-              : meta.schemaMissingTables
+        {meta.mode !== 'live' && (
+          <div className="zc-mode-banner">
+            <span>
+              {meta.schemaMissingTables
                 ? 'Database Setup Incomplete — Complete database migrations to connect live store data.'
                 : 'Admin Sign-In Required — Sign in with an admin account to view and manage live store data.'}
-          </span>
-          {meta.mode !== 'live' && (
+            </span>
             <Link href="/admin/login" className="zc-link-gold">
               Admin Sign In →
             </Link>
-          )}
-        </div>
+          </div>
+        )}
 
         <main className="zc-content">{children}</main>
       </div>
