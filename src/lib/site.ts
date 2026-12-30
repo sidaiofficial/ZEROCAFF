@@ -6,7 +6,13 @@ export const siteConfig = {
   legalEntity: process.env.NEXT_PUBLIC_LEGAL_ENTITY || 'ZEROCAFF',
   businessAddress: process.env.NEXT_PUBLIC_BUSINESS_ADDRESS || 'India',
   policyEffectiveDate: process.env.NEXT_PUBLIC_POLICY_EFFECTIVE_DATE || 'December 29, 2026',
-  tagline: 'Say no to caffeine. Keep the ritual.',
+  tagline: 'A new coffee experience, without caffeine.',
+  social: {
+    instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/',
+    facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || 'https://www.facebook.com/',
+    youtube: process.env.NEXT_PUBLIC_YOUTUBE_URL || 'https://www.youtube.com/',
+    linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL || 'https://www.linkedin.com/',
+  },
 };
 
 export function absoluteUrl(path = '/') {

@@ -2,17 +2,22 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
   ArrowRight,
+  Facebook,
   Instagram,
+  Linkedin,
   Menu,
   Minus,
   Plus,
   ShoppingBag,
   UserRound,
   X,
+  Youtube,
 } from 'lucide-react';
+import { siteConfig } from '@/lib/site';
+import { isValidEmail } from '@/lib/validation';
 import {
   GlobalSelectorModal,
   GlobalSelectorTrigger,
@@ -96,46 +101,189 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
 }
 
 export function SiteFooter() {
-  const { t, user } = useStore();
+  const { t, user, locale } = useStore();
+  const [email, setEmail] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [feedback, setFeedback] = useState('');
+
+  async function handleNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const cleaned = email.trim().toLowerCase();
+    if (!isValidEmail(cleaned)) {
+      setStatus('error');
+      setFeedback('Please enter a valid email address.');
+      return;
+    }
+    if (!consent) {
+      setStatus('error');
+      setFeedback('Please tick the box to confirm email updates.');
+      return;
+    }
+
+    setStatus('loading');
+    setFeedback('');
+    try {
+      const response = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleaned, consent: true, locale }),
+      });
+      const data = (await response.json()) as { message?: string; error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not subscribe right now.');
+      setStatus('success');
+      setFeedback(data.message || 'Please check your inbox to confirm your email.');
+      setEmail('');
+      setConsent(false);
+    } catch (err) {
+      setStatus('error');
+      setFeedback(err instanceof Error ? err.message : 'Could not subscribe right now.');
+    }
+  }
+
   return (
-    <footer className="site-footer">
-      <div className="footer-main">
-        <Link className="brand-lockup footer-brand" href="/">
-          <span className="brand-mark">
-            <Image src="/images/zerocaff-logo.webp" alt="" width={48} height={48} />
-          </span>
-          <span className="brand-wordmark">
-            ZEROCAFF<span>SAY NO TO CAFFEINE</span>
-          </span>
-        </Link>
-        <p>{t.footerLine}</p>
-        <div className="footer-links">
-          <Link href="/#shop">{t.shop}</Link>
-          <Link href="/#reel">{t.watch}</Link>
-          <Link href="/#story">{t.story}</Link>
-          <Link href="/account">{t.account}</Link>
-          {user?.role === 'admin' && <Link href="/admin">{t.admin}</Link>}
-          <Link href="/contact">{t.contact}</Link>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
-          <Link href="/shipping">Shipping</Link>
-          <Link href="/refunds">Returns</Link>
+    <footer className="site-footer zc-lux-footer">
+      <div className="zc-footer-top">
+        <div className="zc-footer-brand-row">
+          <Link className="brand-lockup footer-brand" href="/">
+            <span className="brand-mark">
+              <Image src="/images/zerocaff-logo.webp" alt="ZEROCAFF logo" width={44} height={44} />
+            </span>
+            <span className="brand-wordmark">
+              ZEROCAFF<span>SAY NO TO CAFFEINE</span>
+            </span>
+          </Link>
+          <GlobalSelectorTrigger variant="footer" />
+        </div>
+        <p className="zc-footer-tagline">{siteConfig.tagline}</p>
+      </div>
+
+      <div className="zc-footer-columns" aria-label="Footer navigation">
+        <div className="zc-footer-col">
+          <h3>EXPLORE</h3>
+          <ul>
+            <li><Link href="/#shop">Shop All</Link></li>
+            <li><Link href="/#story">Our Story</Link></li>
+            <li><Link href="/#ritual">Why ZEROCAFF</Link></li>
+            <li><Link href="/#film">Recipes</Link></li>
+          </ul>
+        </div>
+
+        <div className="zc-footer-col">
+          <h3>BUSINESS</h3>
+          <ul>
+            <li><Link href="/contact?subject=Wholesale">Wholesale</Link></li>
+            <li><Link href="/contact?subject=Distributors">Distributors</Link></li>
+            <li><Link href="/contact?subject=Private%20Label">Private Label</Link></li>
+            <li><Link href="/contact?subject=Export%20Enquiries">Export Enquiries</Link></li>
+          </ul>
+        </div>
+
+        <div className="zc-footer-col">
+          <h3>SUPPORT</h3>
+          <ul>
+            <li><Link href="/contact">Contact Us</Link></li>
+            <li><Link href="/contact?subject=Help%20Center">Help Center</Link></li>
+            <li><Link href="/account">Order Tracking</Link></li>
+            <li><Link href="/#faq">FAQs</Link></li>
+          </ul>
+        </div>
+
+        <div className="zc-footer-col">
+          <h3>GLOBAL</h3>
+          <ul>
+            <li><Link href="/shipping#worldwide">Worldwide Presence</Link></li>
+            <li><Link href="/shipping#countries">Countries</Link></li>
+            <li><Link href="/shipping">Shipping</Link></li>
+            <li><Link href="/contact?subject=Global%20Partners">Global Partners</Link></li>
+          </ul>
         </div>
       </div>
-      <div className="announcement footer-shipping-bar">
-        <span className="announcement-star">✳</span>
-        {t.announcement}
-        <span className="announcement-star">✳</span>
-        <GlobalSelectorTrigger variant="footer" />
+
+      <div className="zc-footer-newsletter">
+        <h3>NEWSLETTER</h3>
+        <p>Subscribe for ZEROCAFF news and product updates.</p>
+        <form onSubmit={handleNewsletterSubmit} noValidate>
+          <div className="zc-footer-input-box">
+            <input
+              type="email"
+              name="newsletter-email"
+              maxLength={254}
+              placeholder="Enter your email address"
+              aria-label="Email address"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (status !== 'idle') {
+                  setStatus('idle');
+                  setFeedback('');
+                }
+              }}
+            />
+            <button type="submit" disabled={status === 'loading'}>
+              {status === 'loading' ? 'SENDING...' : 'SUBSCRIBE'}
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+          <label className="zc-footer-consent">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => {
+                setConsent(e.target.checked);
+                if (status === 'error') {
+                  setStatus('idle');
+                  setFeedback('');
+                }
+              }}
+            />
+            <span>I agree to receive email updates from ZEROCAFF and can unsubscribe anytime.</span>
+          </label>
+          {feedback && (
+            <p
+              className={`zc-footer-feedback ${status === 'error' ? 'is-error' : 'is-success'}`}
+              role="status"
+            >
+              {feedback}
+            </p>
+          )}
+        </form>
       </div>
-      <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} ZEROCAFF. All rights reserved.</span>
-        <span>
-          MADE WITH INTENTION <span className="gold-dot" />
-        </span>
-        <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">
-          <Instagram size={18} />
-        </a>
+
+      <div className="zc-footer-bottom">
+        <div className="zc-footer-legal-row">
+          <div className="zc-footer-legal">
+            <Link href="/privacy">Privacy Policy</Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/terms">Terms &amp; Conditions</Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/cookies">Cookies Policy</Link>
+            {user?.role === 'admin' && (
+              <>
+                <span aria-hidden="true">·</span>
+                <Link href="/admin">Admin</Link>
+              </>
+            )}
+          </div>
+          <div className="zc-footer-socials" aria-label="Social media">
+            <a href={siteConfig.social.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">
+              <Instagram size={18} strokeWidth={1.7} />
+            </a>
+            <a href={siteConfig.social.facebook} target="_blank" rel="noreferrer" aria-label="Facebook">
+              <Facebook size={18} strokeWidth={1.7} />
+            </a>
+            <a href={siteConfig.social.youtube} target="_blank" rel="noreferrer" aria-label="YouTube">
+              <Youtube size={18} strokeWidth={1.7} />
+            </a>
+            <a href={siteConfig.social.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+              <Linkedin size={18} strokeWidth={1.7} />
+            </a>
+          </div>
+        </div>
+        <div className="zc-footer-copy-row">
+          <span>© ZEROCAFF. All Rights Reserved.</span>
+          <span className="zc-footer-ship-note">{t.announcement}</span>
+        </div>
       </div>
     </footer>
   );

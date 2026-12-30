@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { siteConfig } from '@/lib/site';
 
 const policyContent: Record<
-  'privacy' | 'terms' | 'shipping' | 'refunds',
-  { title: string; intro: string; sections: { heading: string; body: string }[] }
+  'privacy' | 'terms' | 'cookies' | 'shipping' | 'refunds',
+  { title: string; intro: string; sections: { id?: string; heading: string; body: string }[] }
 > = {
   privacy: {
     title: 'Privacy notice',
@@ -58,17 +58,41 @@ const policyContent: Record<
       },
     ],
   },
-  shipping: {
-    title: 'Shipping and delivery',
-    intro: `${siteConfig.legalEntity} dispatches domestic orders across India and international parcels to supported global zones with real-time rates computed at checkout.`,
+  cookies: {
+    title: 'Cookies policy',
+    intro: `This cookies policy explains how ${siteConfig.legalEntity} uses cookies and browser storage to deliver a secure, fast, and localized shopping experience.`,
     sections: [
       {
-        heading: 'Supported destinations',
-        body: 'Domestic India (IN), UAE & Gulf (AE, SA, QA, OM, BH, KW), Asia-Pacific (SG, AU, NZ, JP, MY, TH, HK), UK & Europe (GB, DE, FR, ES, IT, NL, BE, AT, SE, DK, FI, IE, PT, CH, NO), and North America (US, CA). Availability updates dynamically based on your checkout country.',
+        heading: 'Essential session cookies',
+        body: 'We use strictly necessary cookies to keep your sign-in session secure, protect checkout requests, and remember your selected language, country, and display currency across page visits.',
+      },
+      {
+        heading: 'Functional local storage',
+        body: 'Your shopping bag items and manual regional preferences are stored locally in your browser so your cart stays intact between visits without creating unnecessary server profiles.',
+      },
+      {
+        heading: 'Managing cookies',
+        body: 'You can clear or block cookies anytime from your browser settings. Please note that disabling essential cookies may affect secure sign-in, saved addresses, or checkout.',
+      },
+    ],
+  },
+  shipping: {
+    title: 'Shipping and delivery',
+    intro: `${siteConfig.legalEntity} dispatches domestic orders across India and international parcels worldwide across 195 sovereign countries with real-time rates computed at checkout.`,
+    sections: [
+      {
+        id: 'worldwide',
+        heading: 'Worldwide presence & regional zones',
+        body: 'We operate 7 regional shipping zones covering India (IN), Middle East (14 countries), Asia-Pacific & Oceania (46 countries), United Kingdom & Europe (45 countries), North America & Caribbean (23 countries), South America (12 countries), and Africa (54 countries).',
+      },
+      {
+        id: 'countries',
+        heading: '195 supported countries & currencies',
+        body: 'Use the global selector in our header or footer to browse any of the 195 supported countries, 82 national languages, and 143 official currencies with live FX rates. Exact shipping eligibility, duties, and payment options update dynamically at checkout.',
       },
       {
         heading: 'Dispatch and delivery estimates',
-        body: 'Orders are typically packed within 1–2 business days. Estimated transit times are 2–5 business days across India, 5–9 business days to UAE & Gulf, 6–11 business days to Asia-Pacific, 7–12 business days to UK & Europe, and 7–14 business days to North America. Estimates exclude unexpected customs holds.',
+        body: 'Orders are typically packed within 1–2 business days. Estimated transit times are 2–5 business days across India, 5–9 days to Middle East, 6–12 days to Asia-Pacific & Oceania, 7–12 days to UK & Europe, 7–14 days to North America & Caribbean, 9–16 days to Africa, and 10–18 days to South America. Estimates exclude unexpected customs holds.',
       },
       {
         heading: 'Shipping fees, duties, and taxes',
@@ -129,7 +153,7 @@ export default function PolicyPage({ kind }: { kind: keyof typeof policyContent 
         <h1>{content.title}</h1>
         <p className="policy-intro">{content.intro}</p>
         {content.sections.map((section) => (
-          <section key={section.heading}>
+          <section key={section.heading} id={section.id}>
             <h2>{section.heading}</h2>
             <p>{section.body}</p>
           </section>

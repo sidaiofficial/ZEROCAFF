@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, Mail, MapPin } from 'lucide-react';
 import { siteConfig } from '@/lib/site';
 import { CartDrawer, SiteFooter, SiteHeader } from '@/components/site-chrome';
@@ -16,6 +16,13 @@ export default function ContactPage() {
   const [message, setMessage] = useState('');
   const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [feedback, setFeedback] = useState('');
+
+  useEffect(() => {
+    const preset = new URLSearchParams(window.location.search).get('subject');
+    if (!preset) return;
+    const timer = window.setTimeout(() => setSubject(preset.slice(0, 120)), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
