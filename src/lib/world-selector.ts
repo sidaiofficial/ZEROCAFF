@@ -1,7 +1,7 @@
 import { WORLD_195_COUNTRIES, type WorldRegion } from '@/lib/admin/countries-195';
-import { isValidCurrency, type CurrencyCode } from '@/lib/currency';
-import { isValidLocale, type LocaleCode } from '@/lib/i18n';
-import { supportedCountries } from '@/lib/shipping';
+import type { CurrencyCode } from '@/lib/currency';
+import { localeOptions, type LocaleCode } from '@/lib/i18n';
+import { getCountryMeta } from '@/lib/shipping';
 
 export type WorldSelectorCountry = {
   code: string;
@@ -16,54 +16,25 @@ export type WorldSelectorCountry = {
   inActiveShippingZone: boolean;
 };
 
-const ACTIVE_SHIPPING_SET = new Set(supportedCountries.map((c) => c.code.toUpperCase()));
-const ACTIVE_COUNTRY_MAP = new Map(supportedCountries.map((c) => [c.code.toUpperCase(), c]));
-
-export const LOCALE_FLAG_CODES: Record<LocaleCode, string> = {
-  en: 'us',
-  hi: 'in',
-  es: 'es',
-  fr: 'fr',
-  de: 'de',
-  ar: 'ae',
-  zh: 'cn',
-  ja: 'jp',
-  pt: 'br',
-  ru: 'ru',
-  it: 'it',
-  ko: 'kr',
-  nl: 'nl',
-  tr: 'tr',
-  he: 'il',
-};
+export const LOCALE_FLAG_CODES: Record<LocaleCode, string> = Object.fromEntries(
+  localeOptions.map((l) => [l.code, l.countryCode.toLowerCase()]),
+) as Record<LocaleCode, string>;
 
 export const worldSelectorCountries: WorldSelectorCountry[] = [...WORLD_195_COUNTRIES]
   .map((c) => {
     const code = c.code.toUpperCase();
-    const active = ACTIVE_COUNTRY_MAP.get(code);
-    const officialCurr = c.currencyCode.toUpperCase();
-    const displayCurrency: CurrencyCode = active
-      ? active.defaultCurrency
-      : isValidCurrency(officialCurr)
-        ? officialCurr
-        : 'USD';
-    const defaultLanguage: LocaleCode = active
-      ? active.defaultLanguage
-      : isValidLocale(c.defaultLanguage)
-        ? c.defaultLanguage
-        : 'en';
-
+    const shippingMeta = getCountryMeta(code);
     return {
       code,
       iso3: c.iso3,
       name: c.name,
       region: c.region,
       flagUrl: c.flagUrl,
-      officialCurrencyCode: officialCurr,
+      officialCurrencyCode: c.currencyCode.toUpperCase(),
       officialCurrencySymbol: c.currencySymbol,
-      displayCurrency,
-      defaultLanguage,
-      inActiveShippingZone: ACTIVE_SHIPPING_SET.has(code),
+      displayCurrency: shippingMeta?.defaultCurrency ?? 'USD',
+      defaultLanguage: shippingMeta?.defaultLanguage ?? 'en',
+      inActiveShippingZone: Boolean(shippingMeta),
     };
   })
   .sort((a, b) => a.name.localeCompare(b.name));

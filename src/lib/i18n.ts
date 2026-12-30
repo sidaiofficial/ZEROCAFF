@@ -1,3 +1,5 @@
+import type { CurrencyCode } from '@/lib/currency';
+
 export type LocaleCode =
   | 'en'
   | 'hi'
@@ -13,56 +15,176 @@ export type LocaleCode =
   | 'ko'
   | 'nl'
   | 'tr'
-  | 'he';
+  | 'he'
+  | 'ur'
+  | 'bn'
+  | 'pa'
+  | 'ne'
+  | 'si'
+  | 'dz'
+  | 'dv'
+  | 'fa'
+  | 'ps'
+  | 'id'
+  | 'ms'
+  | 'vi'
+  | 'th'
+  | 'fil'
+  | 'my'
+  | 'km'
+  | 'lo'
+  | 'mn'
+  | 'pl'
+  | 'uk'
+  | 'cs'
+  | 'sk'
+  | 'hu'
+  | 'ro'
+  | 'bg'
+  | 'el'
+  | 'sv'
+  | 'da'
+  | 'fi'
+  | 'nb'
+  | 'is'
+  | 'ga'
+  | 'ca'
+  | 'hr'
+  | 'sr'
+  | 'bs'
+  | 'sl'
+  | 'et'
+  | 'lv'
+  | 'lt'
+  | 'sq'
+  | 'mk'
+  | 'be'
+  | 'mt'
+  | 'lb'
+  | 'hy'
+  | 'ka'
+  | 'az'
+  | 'kk'
+  | 'uz'
+  | 'tg'
+  | 'ky'
+  | 'tk'
+  | 'sw'
+  | 'am'
+  | 'so'
+  | 'ti'
+  | 'mg'
+  | 'rw'
+  | 'rn'
+  | 'af'
+  | 'ht'
+  | 'sm'
+  | 'to'
+  | 'fj'
+  | 'bi'
+  | 'tpi';
 
 export type LocaleOption = {
   code: LocaleCode;
   label: string;
   native: string;
   flag: string;
+  countryCode: string;
   countryName: string;
   dir: 'ltr' | 'rtl';
-  defaultCurrency:
-    | 'INR'
-    | 'USD'
-    | 'EUR'
-    | 'GBP'
-    | 'AED'
-    | 'SAR'
-    | 'CAD'
-    | 'AUD'
-    | 'NZD'
-    | 'SGD'
-    | 'JPY'
-    | 'CNY'
-    | 'KRW'
-    | 'CHF'
-    | 'SEK'
-    | 'BRL'
-    | 'TRY'
-    | 'ILS'
-    | 'ZAR';
+  defaultCurrency: CurrencyCode;
+  fullTranslation?: boolean;
 };
 
+// 82 languages covering all 195 sovereign countries (15 flagship languages carry full UI translations;
+// additional official national languages provide native selection, RTL direction, localized URLs, and BCP-47 formatting with English copy fallback).
 export const localeOptions: LocaleOption[] = [
-  { code: 'en', label: 'English', native: 'English', flag: '🇺🇸', countryName: 'Global / USA', dir: 'ltr', defaultCurrency: 'USD' },
-  { code: 'hi', label: 'Hindi', native: 'हिन्दी', flag: '🇮🇳', countryName: 'India', dir: 'ltr', defaultCurrency: 'INR' },
-  { code: 'es', label: 'Spanish', native: 'Español', flag: '🇪🇸', countryName: 'Spain', dir: 'ltr', defaultCurrency: 'EUR' },
-  { code: 'fr', label: 'French', native: 'Français', flag: '🇫🇷', countryName: 'France', dir: 'ltr', defaultCurrency: 'EUR' },
-  { code: 'de', label: 'German', native: 'Deutsch', flag: '🇩🇪', countryName: 'Germany', dir: 'ltr', defaultCurrency: 'EUR' },
-  { code: 'ar', label: 'Arabic', native: 'العربية', flag: '🇦🇪', countryName: 'UAE / Middle East', dir: 'rtl', defaultCurrency: 'AED' },
-  { code: 'zh', label: 'Chinese', native: '中文', flag: '🇨🇳', countryName: 'China', dir: 'ltr', defaultCurrency: 'CNY' },
-  { code: 'ja', label: 'Japanese', native: '日本語', flag: '🇯🇵', countryName: 'Japan', dir: 'ltr', defaultCurrency: 'JPY' },
-  { code: 'pt', label: 'Portuguese', native: 'Português', flag: '🇧🇷', countryName: 'Brazil / Portugal', dir: 'ltr', defaultCurrency: 'BRL' },
-  { code: 'ru', label: 'Russian', native: 'Русский', flag: '🇷🇺', countryName: 'Russia', dir: 'ltr', defaultCurrency: 'USD' },
-  { code: 'it', label: 'Italian', native: 'Italiano', flag: '🇮🇹', countryName: 'Italy', dir: 'ltr', defaultCurrency: 'EUR' },
-  { code: 'ko', label: 'Korean', native: '한국어', flag: '🇰🇷', countryName: 'South Korea', dir: 'ltr', defaultCurrency: 'KRW' },
-  { code: 'nl', label: 'Dutch', native: 'Nederlands', flag: '🇳🇱', countryName: 'Netherlands', dir: 'ltr', defaultCurrency: 'EUR' },
-  { code: 'tr', label: 'Turkish', native: 'Türkçe', flag: '🇹🇷', countryName: 'Türkiye', dir: 'ltr', defaultCurrency: 'TRY' },
-  { code: 'he', label: 'Hebrew', native: 'עברית', flag: '🇮🇱', countryName: 'Israel', dir: 'rtl', defaultCurrency: 'ILS' },
+  { code: 'en', label: "English", native: "English", flag: "🇺🇸", countryCode: 'US', countryName: "Global / USA", dir: 'ltr', defaultCurrency: 'USD', fullTranslation: true },
+  { code: 'hi', label: "Hindi", native: "हिन्दी", flag: "🇮🇳", countryCode: 'IN', countryName: "India", dir: 'ltr', defaultCurrency: 'INR', fullTranslation: true },
+  { code: 'es', label: "Spanish", native: "Español", flag: "🇪🇸", countryCode: 'ES', countryName: "Spain / LatAm", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: true },
+  { code: 'fr', label: "French", native: "Français", flag: "🇫🇷", countryCode: 'FR', countryName: "France / Francophone", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: true },
+  { code: 'de', label: "German", native: "Deutsch", flag: "🇩🇪", countryCode: 'DE', countryName: "Germany / Austria / Switzerland", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: true },
+  { code: 'ar', label: "Arabic", native: "العربية", flag: "🇦🇪", countryCode: 'AE', countryName: "UAE / Middle East / North Africa", dir: 'rtl', defaultCurrency: 'AED', fullTranslation: true },
+  { code: 'zh', label: "Chinese", native: "中文", flag: "🇨🇳", countryCode: 'CN', countryName: "China", dir: 'ltr', defaultCurrency: 'CNY', fullTranslation: true },
+  { code: 'ja', label: "Japanese", native: "日本語", flag: "🇯🇵", countryCode: 'JP', countryName: "Japan", dir: 'ltr', defaultCurrency: 'JPY', fullTranslation: true },
+  { code: 'pt', label: "Portuguese", native: "Português", flag: "🇧🇷", countryCode: 'BR', countryName: "Brazil / Portugal", dir: 'ltr', defaultCurrency: 'BRL', fullTranslation: true },
+  { code: 'ru', label: "Russian", native: "Русский", flag: "🇷🇺", countryCode: 'RU', countryName: "Russia / CIS", dir: 'ltr', defaultCurrency: 'RUB', fullTranslation: true },
+  { code: 'it', label: "Italian", native: "Italiano", flag: "🇮🇹", countryCode: 'IT', countryName: "Italy / San Marino / Vatican", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: true },
+  { code: 'ko', label: "Korean", native: "한국어", flag: "🇰🇷", countryCode: 'KR', countryName: "South Korea / North Korea", dir: 'ltr', defaultCurrency: 'KRW', fullTranslation: true },
+  { code: 'nl', label: "Dutch", native: "Nederlands", flag: "🇳🇱", countryCode: 'NL', countryName: "Netherlands / Belgium / Suriname", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: true },
+  { code: 'tr', label: "Turkish", native: "Türkçe", flag: "🇹🇷", countryCode: 'TR', countryName: "Türkiye", dir: 'ltr', defaultCurrency: 'TRY', fullTranslation: true },
+  { code: 'he', label: "Hebrew", native: "עברית", flag: "🇮🇱", countryCode: 'IL', countryName: "Israel", dir: 'rtl', defaultCurrency: 'ILS', fullTranslation: true },
+  { code: 'ur', label: "Urdu", native: "اردو", flag: "🇵🇰", countryCode: 'PK', countryName: "Pakistan", dir: 'rtl', defaultCurrency: 'PKR', fullTranslation: false },
+  { code: 'bn', label: "Bengali", native: "বাংলা", flag: "🇧🇩", countryCode: 'BD', countryName: "Bangladesh", dir: 'ltr', defaultCurrency: 'BDT', fullTranslation: false },
+  { code: 'pa', label: "Punjabi", native: "ਪੰਜਾਬੀ", flag: "🇮🇳", countryCode: 'IN', countryName: "India / Pakistan", dir: 'ltr', defaultCurrency: 'INR', fullTranslation: false },
+  { code: 'ne', label: "Nepali", native: "नेपाली", flag: "🇳🇵", countryCode: 'NP', countryName: "Nepal", dir: 'ltr', defaultCurrency: 'NPR', fullTranslation: false },
+  { code: 'si', label: "Sinhala", native: "සිංහල", flag: "🇱🇰", countryCode: 'LK', countryName: "Sri Lanka", dir: 'ltr', defaultCurrency: 'LKR', fullTranslation: false },
+  { code: 'dz', label: "Dzongkha", native: "རྫོང་ཁ", flag: "🇧🇹", countryCode: 'BT', countryName: "Bhutan", dir: 'ltr', defaultCurrency: 'BTN', fullTranslation: false },
+  { code: 'dv', label: "Dhivehi", native: "ދިވެހި", flag: "🇲🇻", countryCode: 'MV', countryName: "Maldives", dir: 'rtl', defaultCurrency: 'MVR', fullTranslation: false },
+  { code: 'fa', label: "Persian", native: "فارسی", flag: "🇮🇷", countryCode: 'IR', countryName: "Iran", dir: 'rtl', defaultCurrency: 'IRR', fullTranslation: false },
+  { code: 'ps', label: "Pashto", native: "پښتو", flag: "🇦🇫", countryCode: 'AF', countryName: "Afghanistan", dir: 'rtl', defaultCurrency: 'AFN', fullTranslation: false },
+  { code: 'id', label: "Indonesian", native: "Bahasa Indonesia", flag: "🇮🇩", countryCode: 'ID', countryName: "Indonesia", dir: 'ltr', defaultCurrency: 'IDR', fullTranslation: false },
+  { code: 'ms', label: "Malay", native: "Bahasa Melayu", flag: "🇲🇾", countryCode: 'MY', countryName: "Malaysia / Brunei", dir: 'ltr', defaultCurrency: 'MYR', fullTranslation: false },
+  { code: 'vi', label: "Vietnamese", native: "Tiếng Việt", flag: "🇻🇳", countryCode: 'VN', countryName: "Vietnam", dir: 'ltr', defaultCurrency: 'VND', fullTranslation: false },
+  { code: 'th', label: "Thai", native: "ไทย", flag: "🇹🇭", countryCode: 'TH', countryName: "Thailand", dir: 'ltr', defaultCurrency: 'THB', fullTranslation: false },
+  { code: 'fil', label: "Filipino", native: "Filipino", flag: "🇵🇭", countryCode: 'PH', countryName: "Philippines", dir: 'ltr', defaultCurrency: 'PHP', fullTranslation: false },
+  { code: 'my', label: "Burmese", native: "မြန်မာ", flag: "🇲🇲", countryCode: 'MM', countryName: "Myanmar", dir: 'ltr', defaultCurrency: 'MMK', fullTranslation: false },
+  { code: 'km', label: "Khmer", native: "ខ្មែរ", flag: "🇰🇭", countryCode: 'KH', countryName: "Cambodia", dir: 'ltr', defaultCurrency: 'KHR', fullTranslation: false },
+  { code: 'lo', label: "Lao", native: "ລາວ", flag: "🇱🇦", countryCode: 'LA', countryName: "Laos", dir: 'ltr', defaultCurrency: 'LAK', fullTranslation: false },
+  { code: 'mn', label: "Mongolian", native: "Монгол", flag: "🇲🇳", countryCode: 'MN', countryName: "Mongolia", dir: 'ltr', defaultCurrency: 'MNT', fullTranslation: false },
+  { code: 'pl', label: "Polish", native: "Polski", flag: "🇵🇱", countryCode: 'PL', countryName: "Poland", dir: 'ltr', defaultCurrency: 'PLN', fullTranslation: false },
+  { code: 'uk', label: "Ukrainian", native: "Українська", flag: "🇺🇦", countryCode: 'UA', countryName: "Ukraine", dir: 'ltr', defaultCurrency: 'UAH', fullTranslation: false },
+  { code: 'cs', label: "Czech", native: "Čeština", flag: "🇨🇿", countryCode: 'CZ', countryName: "Czechia", dir: 'ltr', defaultCurrency: 'CZK', fullTranslation: false },
+  { code: 'sk', label: "Slovak", native: "Slovenčina", flag: "🇸🇰", countryCode: 'SK', countryName: "Slovakia", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'hu', label: "Hungarian", native: "Magyar", flag: "🇭🇺", countryCode: 'HU', countryName: "Hungary", dir: 'ltr', defaultCurrency: 'HUF', fullTranslation: false },
+  { code: 'ro', label: "Romanian", native: "Română", flag: "🇷🇴", countryCode: 'RO', countryName: "Romania / Moldova", dir: 'ltr', defaultCurrency: 'RON', fullTranslation: false },
+  { code: 'bg', label: "Bulgarian", native: "Български", flag: "🇧🇬", countryCode: 'BG', countryName: "Bulgaria", dir: 'ltr', defaultCurrency: 'BGN', fullTranslation: false },
+  { code: 'el', label: "Greek", native: "Ελληνικά", flag: "🇬🇷", countryCode: 'GR', countryName: "Greece / Cyprus", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'sv', label: "Swedish", native: "Svenska", flag: "🇸🇪", countryCode: 'SE', countryName: "Sweden", dir: 'ltr', defaultCurrency: 'SEK', fullTranslation: false },
+  { code: 'da', label: "Danish", native: "Dansk", flag: "🇩🇰", countryCode: 'DK', countryName: "Denmark", dir: 'ltr', defaultCurrency: 'DKK', fullTranslation: false },
+  { code: 'fi', label: "Finnish", native: "Suomi", flag: "🇫🇮", countryCode: 'FI', countryName: "Finland", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'nb', label: "Norwegian", native: "Norsk", flag: "🇳🇴", countryCode: 'NO', countryName: "Norway", dir: 'ltr', defaultCurrency: 'NOK', fullTranslation: false },
+  { code: 'is', label: "Icelandic", native: "Íslenska", flag: "🇮🇸", countryCode: 'IS', countryName: "Iceland", dir: 'ltr', defaultCurrency: 'ISK', fullTranslation: false },
+  { code: 'ga', label: "Irish", native: "Gaeilge", flag: "🇮🇪", countryCode: 'IE', countryName: "Ireland", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'ca', label: "Catalan", native: "Català", flag: "🇦🇩", countryCode: 'AD', countryName: "Andorra", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'hr', label: "Croatian", native: "Hrvatski", flag: "🇭🇷", countryCode: 'HR', countryName: "Croatia", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'sr', label: "Serbian", native: "Српски", flag: "🇷🇸", countryCode: 'RS', countryName: "Serbia / Montenegro", dir: 'ltr', defaultCurrency: 'RSD', fullTranslation: false },
+  { code: 'bs', label: "Bosnian", native: "Bosanski", flag: "🇧🇦", countryCode: 'BA', countryName: "Bosnia and Herzegovina", dir: 'ltr', defaultCurrency: 'BAM', fullTranslation: false },
+  { code: 'sl', label: "Slovenian", native: "Slovenščina", flag: "🇸🇮", countryCode: 'SI', countryName: "Slovenia", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'et', label: "Estonian", native: "Eesti", flag: "🇪🇪", countryCode: 'EE', countryName: "Estonia", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'lv', label: "Latvian", native: "Latviešu", flag: "🇱🇻", countryCode: 'LV', countryName: "Latvia", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'lt', label: "Lithuanian", native: "Lietuvių", flag: "🇱🇹", countryCode: 'LT', countryName: "Lithuania", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'sq', label: "Albanian", native: "Shqip", flag: "🇦🇱", countryCode: 'AL', countryName: "Albania", dir: 'ltr', defaultCurrency: 'ALL', fullTranslation: false },
+  { code: 'mk', label: "Macedonian", native: "Македонски", flag: "🇲🇰", countryCode: 'MK', countryName: "North Macedonia", dir: 'ltr', defaultCurrency: 'MKD', fullTranslation: false },
+  { code: 'be', label: "Belarusian", native: "Беларуская", flag: "🇧🇾", countryCode: 'BY', countryName: "Belarus", dir: 'ltr', defaultCurrency: 'BYN', fullTranslation: false },
+  { code: 'mt', label: "Maltese", native: "Malti", flag: "🇲🇹", countryCode: 'MT', countryName: "Malta", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'lb', label: "Luxembourgish", native: "Lëtzebuergesch", flag: "🇱🇺", countryCode: 'LU', countryName: "Luxembourg", dir: 'ltr', defaultCurrency: 'EUR', fullTranslation: false },
+  { code: 'hy', label: "Armenian", native: "Հայերեն", flag: "🇦🇲", countryCode: 'AM', countryName: "Armenia", dir: 'ltr', defaultCurrency: 'AMD', fullTranslation: false },
+  { code: 'ka', label: "Georgian", native: "ქართული", flag: "🇬🇪", countryCode: 'GE', countryName: "Georgia", dir: 'ltr', defaultCurrency: 'GEL', fullTranslation: false },
+  { code: 'az', label: "Azerbaijani", native: "Azərbaycan", flag: "🇦🇿", countryCode: 'AZ', countryName: "Azerbaijan", dir: 'ltr', defaultCurrency: 'AZN', fullTranslation: false },
+  { code: 'kk', label: "Kazakh", native: "Қазақша", flag: "🇰🇿", countryCode: 'KZ', countryName: "Kazakhstan", dir: 'ltr', defaultCurrency: 'KZT', fullTranslation: false },
+  { code: 'uz', label: "Uzbek", native: "Oʻzbek", flag: "🇺🇿", countryCode: 'UZ', countryName: "Uzbekistan", dir: 'ltr', defaultCurrency: 'UZS', fullTranslation: false },
+  { code: 'tg', label: "Tajik", native: "Тоҷикӣ", flag: "🇹🇯", countryCode: 'TJ', countryName: "Tajikistan", dir: 'ltr', defaultCurrency: 'TJS', fullTranslation: false },
+  { code: 'ky', label: "Kyrgyz", native: "Кыргызча", flag: "🇰🇬", countryCode: 'KG', countryName: "Kyrgyzstan", dir: 'ltr', defaultCurrency: 'KGS', fullTranslation: false },
+  { code: 'tk', label: "Turkmen", native: "Türkmençe", flag: "🇹🇲", countryCode: 'TM', countryName: "Turkmenistan", dir: 'ltr', defaultCurrency: 'TMT', fullTranslation: false },
+  { code: 'sw', label: "Swahili", native: "Kiswahili", flag: "🇰🇪", countryCode: 'KE', countryName: "Kenya / Tanzania / East Africa", dir: 'ltr', defaultCurrency: 'KES', fullTranslation: false },
+  { code: 'am', label: "Amharic", native: "አማርኛ", flag: "🇪🇹", countryCode: 'ET', countryName: "Ethiopia", dir: 'ltr', defaultCurrency: 'ETB', fullTranslation: false },
+  { code: 'so', label: "Somali", native: "Soomaali", flag: "🇸🇴", countryCode: 'SO', countryName: "Somalia", dir: 'ltr', defaultCurrency: 'SOS', fullTranslation: false },
+  { code: 'ti', label: "Tigrinya", native: "ትግርኛ", flag: "🇪🇷", countryCode: 'ER', countryName: "Eritrea", dir: 'ltr', defaultCurrency: 'ERN', fullTranslation: false },
+  { code: 'mg', label: "Malagasy", native: "Malagasy", flag: "🇲🇬", countryCode: 'MG', countryName: "Madagascar", dir: 'ltr', defaultCurrency: 'MGA', fullTranslation: false },
+  { code: 'rw', label: "Kinyarwanda", native: "Ikinyarwanda", flag: "🇷🇼", countryCode: 'RW', countryName: "Rwanda", dir: 'ltr', defaultCurrency: 'RWF', fullTranslation: false },
+  { code: 'rn', label: "Kirundi", native: "Ikirundi", flag: "🇧🇮", countryCode: 'BI', countryName: "Burundi", dir: 'ltr', defaultCurrency: 'BIF', fullTranslation: false },
+  { code: 'af', label: "Afrikaans", native: "Afrikaans", flag: "🇿🇦", countryCode: 'ZA', countryName: "South Africa / Namibia", dir: 'ltr', defaultCurrency: 'ZAR', fullTranslation: false },
+  { code: 'ht', label: "Haitian Creole", native: "Kreyòl Ayisyen", flag: "🇭🇹", countryCode: 'HT', countryName: "Haiti", dir: 'ltr', defaultCurrency: 'HTG', fullTranslation: false },
+  { code: 'sm', label: "Samoan", native: "Gagana Sāmoa", flag: "🇼🇸", countryCode: 'WS', countryName: "Samoa", dir: 'ltr', defaultCurrency: 'WST', fullTranslation: false },
+  { code: 'to', label: "Tongan", native: "Lea faka-Tonga", flag: "🇹🇴", countryCode: 'TO', countryName: "Tonga", dir: 'ltr', defaultCurrency: 'TOP', fullTranslation: false },
+  { code: 'fj', label: "Fijian", native: "Vosa Vakaviti", flag: "🇫🇯", countryCode: 'FJ', countryName: "Fiji", dir: 'ltr', defaultCurrency: 'FJD', fullTranslation: false },
+  { code: 'bi', label: "Bislama", native: "Bislama", flag: "🇻🇺", countryCode: 'VU', countryName: "Vanuatu", dir: 'ltr', defaultCurrency: 'VUV', fullTranslation: false },
+  { code: 'tpi', label: "Tok Pisin", native: "Tok Pisin", flag: "🇵🇬", countryCode: 'PG', countryName: "Papua New Guinea", dir: 'ltr', defaultCurrency: 'PGK', fullTranslation: false },
 ];
 
 export const LOCALE_CODES: LocaleCode[] = localeOptions.map((l) => l.code);
+export const FULL_TRANSLATION_LOCALES: LocaleOption[] = localeOptions.filter((l) => l.fullTranslation);
 
 export function isValidLocale(value: string | null | undefined): value is LocaleCode {
   if (!value) return false;
@@ -88,6 +210,7 @@ export function detectLocaleFromAcceptLanguage(header: string): LocaleCode | nul
     .split(',')
     .map((entry) => entry.split(';')[0].trim().toLowerCase());
   for (const tag of parts) {
+    if (isValidLocale(tag)) return tag;
     const base = tag.split('-')[0];
     if (isValidLocale(base)) return base;
   }
@@ -100,7 +223,7 @@ export function buildHreflangMap(baseUrl: string, pathname = '/'): Record<string
   const out: Record<string, string> = {
     'x-default': `${cleanBase}${cleanPath || '/'}`,
   };
-  for (const loc of localeOptions) {
+  for (const loc of FULL_TRANSLATION_LOCALES) {
     out[loc.code] = `${cleanBase}/${loc.code}${cleanPath}`;
   }
   return out;
@@ -367,4 +490,72 @@ export const messages: Record<LocaleCode, Record<string, string>> = {
     orderSummary: 'סיכום הזמנה', shippingLabel: 'משלוח', totalLabel: 'סה״כ', payLabel: 'תשלום',
     contactTitle: 'אנחנו כאן לעזור.', sendMessage: 'שליחת הודעה',
   }),
+
+  ur: enDict,
+  bn: enDict,
+  pa: enDict,
+  ne: enDict,
+  si: enDict,
+  dz: enDict,
+  dv: enDict,
+  fa: enDict,
+  ps: enDict,
+  id: enDict,
+  ms: enDict,
+  vi: enDict,
+  th: enDict,
+  fil: enDict,
+  my: enDict,
+  km: enDict,
+  lo: enDict,
+  mn: enDict,
+  pl: enDict,
+  uk: enDict,
+  cs: enDict,
+  sk: enDict,
+  hu: enDict,
+  ro: enDict,
+  bg: enDict,
+  el: enDict,
+  sv: enDict,
+  da: enDict,
+  fi: enDict,
+  nb: enDict,
+  is: enDict,
+  ga: enDict,
+  ca: enDict,
+  hr: enDict,
+  sr: enDict,
+  bs: enDict,
+  sl: enDict,
+  et: enDict,
+  lv: enDict,
+  lt: enDict,
+  sq: enDict,
+  mk: enDict,
+  be: enDict,
+  mt: enDict,
+  lb: enDict,
+  hy: enDict,
+  ka: enDict,
+  az: enDict,
+  kk: enDict,
+  uz: enDict,
+  tg: enDict,
+  ky: enDict,
+  tk: enDict,
+  sw: enDict,
+  am: enDict,
+  so: enDict,
+  ti: enDict,
+  mg: enDict,
+  rw: enDict,
+  rn: enDict,
+  af: enDict,
+  ht: enDict,
+  sm: enDict,
+  to: enDict,
+  fj: enDict,
+  bi: enDict,
+  tpi: enDict,
 };

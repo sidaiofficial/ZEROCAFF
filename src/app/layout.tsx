@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: '%s | ZEROCAFF',
   },
   description:
-    'Discover ZEROCAFF caffeine-free coffee in a 250 g signature pouch and 100 g everyday jar. Worldwide shipping, real-time multi-currency pricing, and 15 languages.',
+    'Discover ZEROCAFF caffeine-free coffee in a 250 g signature pouch and 100 g everyday jar. Worldwide shipping to 195 countries, 143 currencies with live FX rates, and 82 languages.',
   metadataBase: new URL(siteConfig.url),
   alternates: {
     canonical: '/',

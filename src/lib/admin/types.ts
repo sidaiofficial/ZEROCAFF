@@ -1,40 +1,9 @@
-export type AdminCurrency =
-  | 'INR'
-  | 'USD'
-  | 'EUR'
-  | 'GBP'
-  | 'AED'
-  | 'SAR'
-  | 'CAD'
-  | 'AUD'
-  | 'NZD'
-  | 'SGD'
-  | 'JPY'
-  | 'CNY'
-  | 'KRW'
-  | 'CHF'
-  | 'SEK'
-  | 'BRL'
-  | 'TRY'
-  | 'ILS'
-  | 'ZAR';
+import type { CurrencyCode } from '@/lib/currency';
+import type { LocaleCode } from '@/lib/i18n';
 
-export type AdminLocale =
-  | 'en'
-  | 'hi'
-  | 'es'
-  | 'fr'
-  | 'de'
-  | 'ar'
-  | 'zh'
-  | 'ja'
-  | 'pt'
-  | 'ru'
-  | 'it'
-  | 'ko'
-  | 'nl'
-  | 'tr'
-  | 'he';
+export type AdminCurrency = CurrencyCode;
+
+export type AdminLocale = LocaleCode;
 
 export type DateRangePreset =
   | 'today'

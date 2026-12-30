@@ -1,55 +1,46 @@
-import type { CurrencyCode } from '@/lib/currency';
-import type { LocaleCode } from '@/lib/i18n';
+import { WORLD_195_COUNTRIES } from '@/lib/admin/countries-195';
+import { COUNTRY_OFFICIAL_LANGUAGE } from '@/lib/country-locales';
+import { isValidCurrency, type CurrencyCode } from '@/lib/currency';
+import { isValidLocale, type LocaleCode } from '@/lib/i18n';
 
 export type CountryOption = {
   code: string;
+  iso3: string;
   name: string;
   flag: string;
+  flagUrl: string;
   region: string;
   defaultCurrency: CurrencyCode;
   defaultLanguage: LocaleCode;
 };
 
-export const supportedCountries: CountryOption[] = [
-  { code: 'IN', name: 'India', flag: '🇮🇳', region: 'South Asia', defaultCurrency: 'INR', defaultLanguage: 'en' },
-  { code: 'US', name: 'United States', flag: '🇺🇸', region: 'North America', defaultCurrency: 'USD', defaultLanguage: 'en' },
-  { code: 'CA', name: 'Canada', flag: '🇨🇦', region: 'North America', defaultCurrency: 'CAD', defaultLanguage: 'en' },
-  { code: 'GB', name: 'United Kingdom', flag: '🇬🇧', region: 'Europe', defaultCurrency: 'GBP', defaultLanguage: 'en' },
-  { code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', region: 'Middle East', defaultCurrency: 'AED', defaultLanguage: 'ar' },
-  { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', region: 'Middle East', defaultCurrency: 'SAR', defaultLanguage: 'ar' },
-  { code: 'QA', name: 'Qatar', flag: '🇶🇦', region: 'Middle East', defaultCurrency: 'AED', defaultLanguage: 'ar' },
-  { code: 'OM', name: 'Oman', flag: '🇴🇲', region: 'Middle East', defaultCurrency: 'AED', defaultLanguage: 'ar' },
-  { code: 'BH', name: 'Bahrain', flag: '🇧🇭', region: 'Middle East', defaultCurrency: 'AED', defaultLanguage: 'ar' },
-  { code: 'KW', name: 'Kuwait', flag: '🇰🇼', region: 'Middle East', defaultCurrency: 'AED', defaultLanguage: 'ar' },
-  { code: 'IL', name: 'Israel', flag: '🇮🇱', region: 'Middle East', defaultCurrency: 'ILS', defaultLanguage: 'he' },
-  { code: 'DE', name: 'Germany', flag: '🇩🇪', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'de' },
-  { code: 'FR', name: 'France', flag: '🇫🇷', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'fr' },
-  { code: 'ES', name: 'Spain', flag: '🇪🇸', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'es' },
-  { code: 'IT', name: 'Italy', flag: '🇮🇹', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'it' },
-  { code: 'NL', name: 'Netherlands', flag: '🇳🇱', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'nl' },
-  { code: 'BE', name: 'Belgium', flag: '🇧🇪', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'nl' },
-  { code: 'AT', name: 'Austria', flag: '🇦🇹', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'de' },
-  { code: 'CH', name: 'Switzerland', flag: '🇨🇭', region: 'Europe', defaultCurrency: 'CHF', defaultLanguage: 'de' },
-  { code: 'SE', name: 'Sweden', flag: '🇸🇪', region: 'Europe', defaultCurrency: 'SEK', defaultLanguage: 'en' },
-  { code: 'DK', name: 'Denmark', flag: '🇩🇰', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'en' },
-  { code: 'FI', name: 'Finland', flag: '🇫🇮', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'en' },
-  { code: 'IE', name: 'Ireland', flag: '🇮🇪', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'en' },
-  { code: 'PT', name: 'Portugal', flag: '🇵🇹', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'pt' },
-  { code: 'NO', name: 'Norway', flag: '🇳🇴', region: 'Europe', defaultCurrency: 'EUR', defaultLanguage: 'en' },
-  { code: 'TR', name: 'Türkiye', flag: '🇹🇷', region: 'Europe & Asia', defaultCurrency: 'TRY', defaultLanguage: 'tr' },
-  { code: 'RU', name: 'Russia', flag: '🇷🇺', region: 'Europe & Asia', defaultCurrency: 'USD', defaultLanguage: 'ru' },
-  { code: 'SG', name: 'Singapore', flag: '🇸🇬', region: 'Asia-Pacific', defaultCurrency: 'SGD', defaultLanguage: 'en' },
-  { code: 'AU', name: 'Australia', flag: '🇦🇺', region: 'Asia-Pacific', defaultCurrency: 'AUD', defaultLanguage: 'en' },
-  { code: 'NZ', name: 'New Zealand', flag: '🇳🇿', region: 'Asia-Pacific', defaultCurrency: 'NZD', defaultLanguage: 'en' },
-  { code: 'JP', name: 'Japan', flag: '🇯🇵', region: 'Asia-Pacific', defaultCurrency: 'JPY', defaultLanguage: 'ja' },
-  { code: 'CN', name: 'China', flag: '🇨🇳', region: 'Asia-Pacific', defaultCurrency: 'CNY', defaultLanguage: 'zh' },
-  { code: 'KR', name: 'South Korea', flag: '🇰🇷', region: 'Asia-Pacific', defaultCurrency: 'KRW', defaultLanguage: 'ko' },
-  { code: 'MY', name: 'Malaysia', flag: '🇲🇾', region: 'Asia-Pacific', defaultCurrency: 'SGD', defaultLanguage: 'en' },
-  { code: 'TH', name: 'Thailand', flag: '🇹🇭', region: 'Asia-Pacific', defaultCurrency: 'SGD', defaultLanguage: 'en' },
-  { code: 'HK', name: 'Hong Kong', flag: '🇭🇰', region: 'Asia-Pacific', defaultCurrency: 'SGD', defaultLanguage: 'zh' },
-  { code: 'BR', name: 'Brazil', flag: '🇧🇷', region: 'Latin America', defaultCurrency: 'BRL', defaultLanguage: 'pt' },
-  { code: 'ZA', name: 'South Africa', flag: '🇿🇦', region: 'Africa', defaultCurrency: 'ZAR', defaultLanguage: 'en' },
-];
+function codeToEmojiFlag(code: string): string {
+  return [...code.toUpperCase()]
+    .map((ch) => String.fromCodePoint(127397 + ch.charCodeAt(0)))
+    .join('');
+}
+
+// All 195 sovereign countries (193 UN Member States + Holy See + State of Palestine).
+export const supportedCountries: CountryOption[] = [...WORLD_195_COUNTRIES]
+  .map((c) => {
+    const code = c.code.toUpperCase();
+    const overrideLang = COUNTRY_OFFICIAL_LANGUAGE[code];
+    const defaultLanguage: LocaleCode =
+      overrideLang ?? (isValidLocale(c.defaultLanguage) ? c.defaultLanguage : 'en');
+    const defaultCurrency: CurrencyCode = isValidCurrency(c.currencyCode) ? c.currencyCode : 'USD';
+
+    return {
+      code,
+      iso3: c.iso3,
+      name: c.name,
+      flag: codeToEmojiFlag(code),
+      flagUrl: c.flagUrl,
+      region: c.region,
+      defaultCurrency,
+      defaultLanguage,
+    };
+  })
+  .sort((a, b) => a.name.localeCompare(b.name));
 
 export type ShippingZone = {
   id: string;
@@ -67,12 +58,38 @@ export type ShippingZone = {
   sort_order: number;
 };
 
+const MIDDLE_EAST_CODES = new Set([
+  'AE', 'BH', 'IL', 'IQ', 'IR', 'JO', 'KW', 'LB', 'OM', 'PS', 'QA', 'SA', 'SY', 'YE',
+]);
+
+const zoneBuckets = {
+  IN: [] as string[],
+  ME: [] as string[],
+  EUUK: [] as string[],
+  APAC: [] as string[],
+  NA: [] as string[],
+  SA: [] as string[],
+  AF: [] as string[],
+};
+
+for (const c of WORLD_195_COUNTRIES) {
+  const code = c.code.toUpperCase();
+  if (code === 'IN') zoneBuckets.IN.push(code);
+  else if (MIDDLE_EAST_CODES.has(code)) zoneBuckets.ME.push(code);
+  else if (code === 'CY' || c.region === 'Europe') zoneBuckets.EUUK.push(code);
+  else if (c.region === 'Asia' || c.region === 'Oceania') zoneBuckets.APAC.push(code);
+  else if (c.region === 'North America & Caribbean') zoneBuckets.NA.push(code);
+  else if (c.region === 'South America') zoneBuckets.SA.push(code);
+  else if (c.region === 'Africa') zoneBuckets.AF.push(code);
+}
+
+// 7 non-overlapping regional zones covering all 195 sovereign countries (1 + 14 + 45 + 46 + 23 + 12 + 54 = 195).
 export const defaultShippingZones: ShippingZone[] = [
   {
     id: 'default-in',
     code: 'IN',
     name: 'India (Domestic)',
-    countries: ['IN'],
+    countries: zoneBuckets.IN,
     base_fee_inr_paise: 9900,
     per_extra_250g_inr_paise: 0,
     free_shipping_threshold_inr_paise: 199900,
@@ -87,7 +104,7 @@ export const defaultShippingZones: ShippingZone[] = [
     id: 'default-me',
     code: 'ME',
     name: 'Middle East',
-    countries: ['AE', 'SA', 'QA', 'OM', 'BH', 'KW', 'IL'],
+    countries: zoneBuckets.ME,
     base_fee_inr_paise: 149900,
     per_extra_250g_inr_paise: 45000,
     free_shipping_threshold_inr_paise: 999900,
@@ -101,13 +118,13 @@ export const defaultShippingZones: ShippingZone[] = [
   {
     id: 'default-apac',
     code: 'APAC',
-    name: 'Asia-Pacific',
-    countries: ['SG', 'AU', 'NZ', 'JP', 'CN', 'KR', 'MY', 'TH', 'HK'],
+    name: 'Asia-Pacific & Oceania',
+    countries: zoneBuckets.APAC,
     base_fee_inr_paise: 169900,
     per_extra_250g_inr_paise: 50000,
     free_shipping_threshold_inr_paise: 1199900,
     estimated_days_min: 6,
-    estimated_days_max: 11,
+    estimated_days_max: 12,
     duties_note: 'Zero-rated export from India. Local import duties or GST may apply on delivery (DAP).',
     cod_available: false,
     is_active: true,
@@ -117,7 +134,7 @@ export const defaultShippingZones: ShippingZone[] = [
     id: 'default-euuk',
     code: 'EUUK',
     name: 'United Kingdom & Europe',
-    countries: ['GB', 'DE', 'FR', 'ES', 'IT', 'NL', 'BE', 'AT', 'SE', 'DK', 'FI', 'IE', 'PT', 'CH', 'NO', 'TR', 'RU'],
+    countries: zoneBuckets.EUUK,
     base_fee_inr_paise: 189900,
     per_extra_250g_inr_paise: 55000,
     free_shipping_threshold_inr_paise: 1299900,
@@ -129,10 +146,10 @@ export const defaultShippingZones: ShippingZone[] = [
     sort_order: 4,
   },
   {
-    id: 'default-americas-africa',
+    id: 'default-na',
     code: 'NA',
-    name: 'Americas & Africa',
-    countries: ['US', 'CA', 'BR', 'ZA'],
+    name: 'North America & Caribbean',
+    countries: zoneBuckets.NA,
     base_fee_inr_paise: 219900,
     per_extra_250g_inr_paise: 65000,
     free_shipping_threshold_inr_paise: 1499900,
@@ -142,6 +159,36 @@ export const defaultShippingZones: ShippingZone[] = [
     cod_available: false,
     is_active: true,
     sort_order: 5,
+  },
+  {
+    id: 'default-sa',
+    code: 'SA',
+    name: 'South America',
+    countries: zoneBuckets.SA,
+    base_fee_inr_paise: 239900,
+    per_extra_250g_inr_paise: 70000,
+    free_shipping_threshold_inr_paise: 1599900,
+    estimated_days_min: 10,
+    estimated_days_max: 18,
+    duties_note: 'Zero-rated export from India. Local import duties or customs taxes may apply on delivery (DAP).',
+    cod_available: false,
+    is_active: true,
+    sort_order: 6,
+  },
+  {
+    id: 'default-af',
+    code: 'AF',
+    name: 'Africa',
+    countries: zoneBuckets.AF,
+    base_fee_inr_paise: 229900,
+    per_extra_250g_inr_paise: 70000,
+    free_shipping_threshold_inr_paise: 1599900,
+    estimated_days_min: 9,
+    estimated_days_max: 16,
+    duties_note: 'Zero-rated export from India. Local import duties or VAT may apply on delivery (DAP).',
+    cod_available: false,
+    is_active: true,
+    sort_order: 7,
   },
 ];
 
@@ -172,8 +219,10 @@ export function formatDeliveryEstimate(zone: ShippingZone): string {
   return `${zone.estimated_days_min}–${zone.estimated_days_max} business days`;
 }
 
+const COUNTRY_MAP = new Map(supportedCountries.map((c) => [c.code, c]));
+
 export function getCountryMeta(code: string): CountryOption | undefined {
-  return supportedCountries.find((c) => c.code === code.toUpperCase());
+  return COUNTRY_MAP.get(code.trim().toUpperCase());
 }
 
 export function getCountryName(code: string): string {

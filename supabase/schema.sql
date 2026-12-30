@@ -23,7 +23,7 @@ create table if not exists public.profiles (
   full_name text not null default '',
   phone text not null default '',
   role text not null default 'customer' check (role in ('customer', 'admin')),
-  preferred_locale text not null default 'en' check (preferred_locale in ('en','hi','es','fr','de','ar','zh','ja','pt','ru','it','ko','nl','tr','he')),
+  preferred_locale text not null default 'en' check (char_length(preferred_locale) between 2 and 10),
   preferred_currency char(3) not null default 'INR',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

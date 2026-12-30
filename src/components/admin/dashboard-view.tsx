@@ -37,6 +37,8 @@ import {
   DEMO_KPI_SNAPSHOT,
   DEMO_SALES_SERIES,
 } from '@/lib/admin/demo-data';
+import { currencyOptions } from '@/lib/currency';
+import { localeOptions } from '@/lib/i18n';
 import type { DateRangePreset } from '@/lib/admin/types';
 import { useAdmin } from '@/components/admin/admin-context';
 import WorldMap from '@/components/admin/world-map';
@@ -452,11 +454,11 @@ export default function DashboardView() {
               </div>
               <div className="zc-country-row">
                 <span>Active Languages</span>
-                <strong>15</strong>
+                <strong>{localeOptions.length}</strong>
               </div>
               <div className="zc-country-row">
                 <span>Supported Currencies</span>
-                <strong>19</strong>
+                <strong>{currencyOptions.length}</strong>
               </div>
               <div className="zc-country-row">
                 <span>Shipping Zones</span>
