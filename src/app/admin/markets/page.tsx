@@ -20,7 +20,7 @@ import {
 import { CountryFlag } from '@/components/admin/country-flag';
 import { useAdmin } from '@/components/admin/admin-context';
 import WorldMap from '@/components/admin/world-map';
-import { DEMO_COUNTRY_SALES } from '@/lib/admin/demo-data';
+import { buildCountrySales } from '@/lib/admin/metrics';
 
 const STATUS_OPTIONS: Array<'all' | CountryMarketStatus> = [
   'all',
@@ -33,7 +33,8 @@ const STATUS_OPTIONS: Array<'all' | CountryMarketStatus> = [
 ];
 
 export default function GlobalMarketsDirectoryPage() {
-  const { worldCountries, updateWorldCountry, exportCsv, notify } = useAdmin();
+  const { orders, worldCountries, updateWorldCountry, exportCsv, notify } = useAdmin();
+  const mapHotspots = useMemo(() => buildCountrySales(orders), [orders]);
 
   const [regionFilter, setRegionFilter] = useState<'All' | WorldRegion>('All');
   const [statusFilter, setStatusFilter] = useState<'all' | CountryMarketStatus>('all');
@@ -220,7 +221,7 @@ export default function GlobalMarketsDirectoryPage() {
             Showing {filtered.length} matching countries
           </span>
         </div>
-        <WorldMap hotspots={DEMO_COUNTRY_SALES} compact />
+        <WorldMap hotspots={mapHotspots} compact />
       </section>
 
       {/* Search, Status, Capability, Sort & View Controls */}

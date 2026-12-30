@@ -16,20 +16,7 @@ import {
   type CountryLead,
   type WorldCountryRecord,
 } from '@/lib/admin/countries-195';
-import {
-  INITIAL_DEMO_BATCHES,
-  INITIAL_DEMO_COUPONS,
-  INITIAL_DEMO_CUSTOMERS,
-  INITIAL_DEMO_MARKETS,
-  INITIAL_DEMO_NOTIFICATIONS,
-  INITIAL_DEMO_ORDERS,
-  INITIAL_DEMO_PAYMENTS,
-  INITIAL_DEMO_PRODUCTS,
-  INITIAL_DEMO_REVIEWS,
-  INITIAL_DEMO_TICKETS,
-  INITIAL_DEMO_WAREHOUSES,
-  INITIAL_DEMO_ZONES,
-} from '@/lib/admin/demo-data';
+import { buildNotifications } from '@/lib/admin/metrics';
 import type {
   AdminBatch,
   AdminBootstrapMeta,
@@ -49,7 +36,13 @@ import type {
   DateRangePreset,
   OrderStatus,
 } from '@/lib/admin/types';
-import { fallbackFxRates, formatMinorAmount } from '@/lib/currency';
+import {
+  fallbackFxRates,
+  formatMinorAmount,
+  getCurrencyExponent,
+  type ExchangeRateMap,
+} from '@/lib/currency';
+import { getCountryMeta } from '@/lib/shipping';
 import { csvCell } from '@/lib/validation';
 
 type ToastItem = { id: string; text: string; tone: 'success' | 'error' | 'info' };
@@ -148,19 +141,33 @@ export function AdminProvider({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  const [products, setProducts] = useState<AdminProductRecord[]>(INITIAL_DEMO_PRODUCTS);
-  const [orders, setOrders] = useState<AdminOrderRecord[]>(INITIAL_DEMO_ORDERS);
-  const [customers] = useState<AdminCustomerRecord[]>(INITIAL_DEMO_CUSTOMERS);
-  const [warehouses] = useState<AdminWarehouse[]>(INITIAL_DEMO_WAREHOUSES);
-  const [batches, setBatches] = useState<AdminBatch[]>(INITIAL_DEMO_BATCHES);
-  const [markets, setMarkets] = useState<AdminMarketRecord[]>(INITIAL_DEMO_MARKETS);
+  const [products, setProducts] = useState<AdminProductRecord[]>([]);
+  const [orders, setOrders] = useState<AdminOrderRecord[]>([]);
+  const [customers, setCustomers] = useState<AdminCustomerRecord[]>([]);
+  const [warehouses, setWarehouses] = useState<AdminWarehouse[]>([]);
+  const [batches, setBatches] = useState<AdminBatch[]>([]);
+  const [markets, setMarkets] = useState<AdminMarketRecord[]>([]);
   const [worldCountries, setWorldCountries] = useState<WorldCountryRecord[]>(WORLD_195_COUNTRIES);
-  const [shippingZones, setShippingZones] = useState<AdminShippingZoneRecord[]>(INITIAL_DEMO_ZONES);
-  const [payments, setPayments] = useState<AdminPaymentTx[]>(INITIAL_DEMO_PAYMENTS);
-  const [coupons, setCoupons] = useState<AdminCouponRecord[]>(INITIAL_DEMO_COUPONS);
-  const [reviews, setReviews] = useState<AdminReviewRecord[]>(INITIAL_DEMO_REVIEWS);
-  const [tickets, setTickets] = useState<AdminTicketRecord[]>(INITIAL_DEMO_TICKETS);
-  const [notifications, setNotifications] = useState<AdminNotification[]>(INITIAL_DEMO_NOTIFICATIONS);
+  const [shippingZones, setShippingZones] = useState<AdminShippingZoneRecord[]>([]);
+  const [payments, setPayments] = useState<AdminPaymentTx[]>([]);
+  const [coupons, setCoupons] = useState<AdminCouponRecord[]>([]);
+  const [reviews, setReviews] = useState<AdminReviewRecord[]>([]);
+  const [tickets, setTickets] = useState<AdminTicketRecord[]>([]);
+  const [notificationsRead, setNotificationsRead] = useState(false);
+  const [fxRates, setFxRates] = useState<ExchangeRateMap>(fallbackFxRates);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/exchange-rates')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((snap: { rates?: ExchangeRateMap } | null) => {
+        if (active && snap?.rates) setFxRates(snap.rates);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (initialMeta.mode !== 'live' || !initialMeta.isAdmin) return;
@@ -169,70 +176,118 @@ export function AdminProvider({
       fetch('/api/admin/products').then((r) => (r.ok ? r.json() : null)),
       fetch('/api/admin/orders').then((r) => (r.ok ? r.json() : null)),
       fetch('/api/admin/countries').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/admin/live-data').then((r) => (r.ok ? r.json() : null)),
     ])
-      .then(([prodJson, ordJson, cJson]) => {
+      .then(([prodJson, ordJson, cJson, liveJson]) => {
         if (!active) return;
         if (cJson?.countries?.length === 195) {
           setWorldCountries(cJson.countries as WorldCountryRecord[]);
         }
-        if (prodJson?.products?.length) {
+
+        const mappedOrders: AdminOrderRecord[] = Array.isArray(ordJson?.orders)
+          ? ordJson.orders.map((o: Record<string, unknown>) => {
+              const addr = (o.shipping_address as Record<string, string>) || {};
+              const cc = String(addr.countryCode || 'IN').toUpperCase();
+              const cMeta = getCountryMeta(cc);
+              const rawItems = Array.isArray(o.order_items)
+                ? (o.order_items as Array<Record<string, unknown>>)
+                : [];
+              return {
+                id: String(o.id),
+                orderNumber: String(o.order_number || o.id),
+                customerName: String(addr.fullName || o.email || ''),
+                customerEmail: String(o.email || ''),
+                customerPhone: String(o.phone || ''),
+                countryCode: cc,
+                countryName: cMeta?.name || cc,
+                countryFlag: cMeta?.flag || '🌍',
+                amountInr: Number(o.total_inr_paise || 0) / 100,
+                displayCurrency: String(o.currency_code || 'INR') as AdminCurrency,
+                paymentMethod: o.payment_method === 'cod' ? 'cod' : 'razorpay',
+                paymentStatus: (o.payment_status as AdminOrderRecord['paymentStatus']) || 'pending',
+                status: (o.status as OrderStatus) || 'pending',
+                createdAt: String(o.created_at),
+                trackingCarrier: String(o.tracking_carrier || ''),
+                trackingNumber: String(o.tracking_number || ''),
+                shippingAddress: [addr.line1, addr.line2, addr.city, addr.state, addr.postalCode, cMeta?.name || cc]
+                  .filter(Boolean)
+                  .join(', '),
+                items: rawItems.map((it) => ({
+                  name: String(it.product_name || ''),
+                  sku: String(it.product_slug || ''),
+                  qty: Number(it.quantity || 0),
+                  unitPriceInr: Number(it.unit_price_inr_paise || 0) / 100,
+                  image: String(it.product_slug || '').includes('jar')
+                    ? '/images/zerocaff-jar-100g.webp'
+                    : '/images/zerocaff-pouch-front.webp',
+                })),
+                timeline: [],
+                notes: String(o.notes || ''),
+              };
+            })
+          : [];
+        setOrders(mappedOrders);
+
+        // Compute real units sold and revenue per product slug from non-cancelled orders
+        const salesBySlug = new Map<string, { units: number; revInr: number }>();
+        for (const o of mappedOrders) {
+          if (o.status === 'cancelled' || o.status === 'refunded') continue;
+          for (const it of o.items) {
+            const cur = salesBySlug.get(it.sku) ?? { units: 0, revInr: 0 };
+            cur.units += it.qty;
+            cur.revInr += it.unitPriceInr * it.qty;
+            salesBySlug.set(it.sku, cur);
+          }
+        }
+
+        if (Array.isArray(prodJson?.products)) {
           setProducts(
-            prodJson.products.map((p: Record<string, unknown>) => ({
-              id: String(p.id),
-              slug: String(p.slug),
-              sku: String(p.sku || p.slug),
-              barcode: String(p.barcode || ''),
-              category: 'Caffeine-Free Coffee',
-              name: String((p.name as Record<string, string>)?.en || p.slug),
-              nameHi: String((p.name as Record<string, string>)?.hi || ''),
-              description: String((p.description as Record<string, string>)?.en || ''),
-              netWeightG: Number(p.net_weight_g || 250),
-              priceInr: Number(p.price_inr_paise || 0) / 100,
-              compareAtInr: p.compare_at_inr_paise ? Number(p.compare_at_inr_paise) / 100 : null,
-              stock: Number(p.stock_quantity || 0),
-              lowStockThreshold: 15,
-              status: p.is_active ? (Number(p.stock_quantity) > 0 ? 'active' : 'out_of_stock') : 'draft',
-              images: Array.isArray(p.image_urls) ? (p.image_urls as string[]) : ['/images/zerocaff-pouch-front.webp'],
-              ingredients: String((p.ingredients as Record<string, string>)?.en || ''),
-              caffeineMg: Number(p.caffeine_content_mg || 0),
-              hsCode: String(p.hs_code || '21013000'),
-              countryOfOrigin: String(p.country_of_origin || 'IN'),
-              batchNumber: String(p.batch_number || ''),
-              manufacturingDate: String(p.manufacturing_date || ''),
-              expiryDate: String(p.expiry_date || ''),
-              seoTitle: String(p.seo_title || ''),
-              seoDescription: String(p.seo_description || ''),
-              unitsSold: 0,
-              revenueInr: 0,
-              marketPrices: {},
-            })),
+            prodJson.products.map((p: Record<string, unknown>) => {
+              const slug = String(p.slug);
+              const stats = salesBySlug.get(slug);
+              return {
+                id: String(p.id),
+                slug,
+                sku: String(p.sku || slug),
+                barcode: String(p.barcode || ''),
+                category: 'Caffeine-Free Coffee',
+                name: String((p.name as Record<string, string>)?.en || slug),
+                nameHi: String((p.name as Record<string, string>)?.hi || ''),
+                description: String((p.description as Record<string, string>)?.en || ''),
+                netWeightG: Number(p.net_weight_g || 250),
+                priceInr: Number(p.price_inr_paise || 0) / 100,
+                compareAtInr: p.compare_at_inr_paise ? Number(p.compare_at_inr_paise) / 100 : null,
+                stock: Number(p.stock_quantity || 0),
+                lowStockThreshold: 15,
+                status: p.is_active ? (Number(p.stock_quantity) > 0 ? 'active' : 'out_of_stock') : 'draft',
+                images: Array.isArray(p.image_urls) ? (p.image_urls as string[]) : ['/images/zerocaff-pouch-front.webp'],
+                ingredients: String((p.ingredients as Record<string, string>)?.en || ''),
+                caffeineMg: Number(p.caffeine_content_mg || 0),
+                hsCode: String(p.hs_code || '21013000'),
+                countryOfOrigin: String(p.country_of_origin || 'IN'),
+                batchNumber: String(p.batch_number || ''),
+                manufacturingDate: String(p.manufacturing_date || ''),
+                expiryDate: String(p.expiry_date || ''),
+                seoTitle: String(p.seo_title || ''),
+                seoDescription: String(p.seo_description || ''),
+                unitsSold: stats?.units ?? 0,
+                revenueInr: stats?.revInr ?? 0,
+                marketPrices: {},
+              };
+            }),
           );
         }
-        if (ordJson?.orders?.length) {
-          setOrders(
-            ordJson.orders.map((o: Record<string, unknown>) => ({
-              id: String(o.id),
-              orderNumber: String(o.order_number || o.id),
-              customerName: String((o.shipping_address as Record<string, string>)?.fullName || o.email),
-              customerEmail: String(o.email || ''),
-              customerPhone: String(o.phone || ''),
-              countryCode: String((o.shipping_address as Record<string, string>)?.countryCode || 'IN'),
-              countryName: String((o.shipping_address as Record<string, string>)?.countryCode || 'IN'),
-              countryFlag: '🌍',
-              amountInr: Number(o.total_inr_paise || 0) / 100,
-              displayCurrency: String(o.currency_code || 'INR') as AdminCurrency,
-              paymentMethod: o.payment_method === 'cod' ? 'cod' : 'razorpay',
-              paymentStatus: (o.payment_status as AdminOrderRecord['paymentStatus']) || 'pending',
-              status: (o.status as OrderStatus) || 'pending',
-              createdAt: String(o.created_at),
-              trackingCarrier: String(o.tracking_carrier || ''),
-              trackingNumber: String(o.tracking_number || ''),
-              shippingAddress: String((o.shipping_address as Record<string, string>)?.line1 || ''),
-              items: [],
-              timeline: [],
-              notes: String(o.notes || ''),
-            })),
-          );
+
+        if (liveJson) {
+          if (Array.isArray(liveJson.customers)) setCustomers(liveJson.customers as AdminCustomerRecord[]);
+          if (Array.isArray(liveJson.warehouses)) setWarehouses(liveJson.warehouses as AdminWarehouse[]);
+          if (Array.isArray(liveJson.batches)) setBatches(liveJson.batches as AdminBatch[]);
+          if (Array.isArray(liveJson.markets)) setMarkets(liveJson.markets as AdminMarketRecord[]);
+          if (Array.isArray(liveJson.shippingZones)) setShippingZones(liveJson.shippingZones as AdminShippingZoneRecord[]);
+          if (Array.isArray(liveJson.payments)) setPayments(liveJson.payments as AdminPaymentTx[]);
+          if (Array.isArray(liveJson.coupons)) setCoupons(liveJson.coupons as AdminCouponRecord[]);
+          if (Array.isArray(liveJson.reviews)) setReviews(liveJson.reviews as AdminReviewRecord[]);
+          if (Array.isArray(liveJson.tickets)) setTickets(liveJson.tickets as AdminTicketRecord[]);
         }
       })
       .catch(() => {});
@@ -266,12 +321,12 @@ export function AdminProvider({
   const formatMoney = useCallback(
     (amountInr: number, overrideCurrency?: AdminCurrency) => {
       const target = overrideCurrency || currency;
-      const rate = target === 'INR' ? 1 : fallbackFxRates[target];
-      const decimals = target === 'JPY' ? 0 : 2;
+      const rate = target === 'INR' ? 1 : (fxRates[target] ?? fallbackFxRates[target]);
+      const decimals = getCurrencyExponent(target);
       const minor = Math.round(amountInr * rate * Math.pow(10, decimals));
       return formatMinorAmount(minor, target);
     },
-    [currency],
+    [currency, fxRates],
   );
 
   const exportCsv = useCallback(
@@ -630,8 +685,17 @@ export function AdminProvider({
     [notify],
   );
 
+  const notifications = useMemo<AdminNotification[]>(
+    () =>
+      buildNotifications(orders, products, tickets).map((n) => ({
+        ...n,
+        read: notificationsRead,
+      })),
+    [notificationsRead, orders, products, tickets],
+  );
+
   const markAllNotificationsRead = useCallback(() => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setNotificationsRead(true);
   }, []);
 
   const unreadCount = useMemo(

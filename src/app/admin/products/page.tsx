@@ -81,9 +81,9 @@ export default function ProductsPage() {
       caffeineMg: 0,
       hsCode: '21013000',
       countryOfOrigin: 'IN',
-      batchNumber: 'AAF7',
-      manufacturingDate: '2026-12-29',
-      expiryDate: '2028-06-28',
+      batchNumber: '',
+      manufacturingDate: '',
+      expiryDate: '',
       seoTitle: '',
       seoDescription: '',
     });
@@ -136,15 +136,8 @@ export default function ProductsPage() {
         setEditingImages((prev) => [...prev, json.url]);
         notify('Uploaded to Supabase Storage');
       } else {
-        // Fallback preview URL in unauthenticated Demo Preview mode
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (typeof reader.result === 'string') {
-            setEditingImages((prev) => [...prev, reader.result as string]);
-            notify('Added local preview image (sign in to persist to Supabase Storage)', 'info');
-          }
-        };
-        reader.readAsDataURL(file);
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        notify(err.error || 'Image upload failed. Please sign in as admin and try again.', 'error');
       }
     } finally {
       setUploading(false);

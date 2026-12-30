@@ -279,17 +279,23 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                       Mark all read
                     </button>
                   </div>
-                  {notifications.map((n) => (
-                    <Link
-                      key={n.id}
-                      href={n.href}
-                      className="zc-notif-item"
-                      onClick={() => setNotifOpen(false)}
-                    >
-                      <strong>{n.title}</strong>
-                      <span>{n.body} · {n.at}</span>
-                    </Link>
-                  ))}
+                  {notifications.length === 0 ? (
+                    <p style={{ fontSize: 11.5, color: '#a69d8b', padding: '12px 8px', margin: 0 }}>
+                      No live alerts right now.
+                    </p>
+                  ) : (
+                    notifications.map((n) => (
+                      <Link
+                        key={n.id}
+                        href={n.href}
+                        className="zc-notif-item"
+                        onClick={() => setNotifOpen(false)}
+                      >
+                        <strong>{n.title}</strong>
+                        <span>{n.body} · {n.at}</span>
+                      </Link>
+                    ))
+                  )}
                 </div>
               )}
             </div>
@@ -334,8 +340,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             {meta.mode === 'live'
               ? 'Live Database Connected — Reading & writing directly to Supabase (iugattqolfivskiulqxh).'
               : meta.schemaMissingTables
-                ? 'Demo Preview Mode — Showing demonstration data. Run supabase/schema.sql + supabase/admin_schema.sql in Supabase SQL Editor to activate live data.'
-                : 'Demo Preview Mode — Sign in with an admin account to manage live production data.'}
+                ? 'Database Setup Incomplete — Run Supabase SQL migrations to connect live store data.'
+                : 'Admin Sign-In Required — Sign in with an admin account to view and manage live store data.'}
           </span>
           {meta.mode !== 'live' && (
             <Link href="/admin/login" className="zc-link-gold">

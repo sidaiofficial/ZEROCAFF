@@ -74,8 +74,6 @@ export default function Storefront() {
     titleLead: t.reelTitleLead,
     titleAccent: t.reelTitleAccent,
     description: t.reelDescription,
-    statDuration: t.reelStatDuration,
-    statDurationLabel: t.reelStatDurationLabel,
     statFormats: t.reelStatFormats,
     statFormatsLabel: t.reelStatFormatsLabel,
     statServes: t.reelStatServes,

@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import {
   Bar,
   BarChart,
@@ -13,13 +14,16 @@ import {
   YAxis,
 } from 'recharts';
 import { BarChart3, Download } from 'lucide-react';
-import { DEMO_COUNTRY_SALES, DEMO_SALES_SERIES } from '@/lib/admin/demo-data';
+import { buildCountrySales, buildSalesSeries } from '@/lib/admin/metrics';
 import { useAdmin } from '@/components/admin/admin-context';
 
 const GOLD_PALETTE = ['#f7d67e', '#d4a243', '#b88224', '#8e651c', '#694b16', '#3d2f18'];
 
 export default function AnalyticsPage() {
-  const { products, formatMoney, exportCsv } = useAdmin();
+  const { orders, products, formatMoney, exportCsv } = useAdmin();
+
+  const monthlySeries = useMemo(() => buildSalesSeries(orders, 'monthly'), [orders]);
+  const countrySales = useMemo(() => buildCountrySales(orders), [orders]);
 
   const productData = products.map((p) => ({
     name: p.name.replace(' Coffee ', ' '),
@@ -32,7 +36,7 @@ export default function AnalyticsPage() {
       <div className="zc-page-head">
         <div>
           <h1>Analytics &amp; Reports</h1>
-          <p>Revenue velocity, international market share, SKU contribution, and exportable CSV reports.</p>
+          <p>Live revenue velocity, international market share, SKU contribution, and exportable CSV reports.</p>
         </div>
         <button
           type="button"
@@ -40,8 +44,8 @@ export default function AnalyticsPage() {
           onClick={() =>
             exportCsv(
               'zerocaff-analytics-report.csv',
-              ['Country', 'Share (%)', 'Revenue (INR)'],
-              DEMO_COUNTRY_SALES.map((c) => [c.name, c.share, c.revenueInr]),
+              ['Country', 'Orders', 'Share (%)', 'Revenue (INR)'],
+              countrySales.map((c) => [c.name, c.orders, c.share, c.revenueInr]),
             )
           }
         >
@@ -56,7 +60,7 @@ export default function AnalyticsPage() {
           </div>
           <div style={{ width: '100%', height: 270 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={DEMO_SALES_SERIES.monthly}>
+              <BarChart data={monthlySeries}>
                 <CartesianGrid stroke="rgba(229,183,82,0.12)" vertical={false} />
                 <XAxis dataKey="label" stroke="#a69d8b" tick={{ fill: '#a69d8b', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis stroke="#a69d8b" tick={{ fill: '#a69d8b', fontSize: 11 }} axisLine={false} tickLine={false} />
@@ -71,17 +75,21 @@ export default function AnalyticsPage() {
           <div className="zc-card-head">
             <h2 className="zc-card-title">Revenue Share by Market</h2>
           </div>
-          <div style={{ width: '100%', height: 270 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={DEMO_COUNTRY_SALES} dataKey="share" nameKey="name" innerRadius={64} outerRadius={102} paddingAngle={3}>
-                  {DEMO_COUNTRY_SALES.map((entry, idx) => (
-                    <Cell key={entry.code} fill={GOLD_PALETTE[idx % GOLD_PALETTE.length]} />
-                  ))}
-                </Pie>
-                <Tooltip contentStyle={{ background: '#13100b', border: '1px solid rgba(229,183,82,0.5)', borderRadius: 10 }} formatter={(v) => `${v}%`} />
-              </PieChart>
-            </ResponsiveContainer>
+          <div style={{ width: '100%', height: 270, display: 'grid', placeItems: 'center' }}>
+            {countrySales.length === 0 ? (
+              <p style={{ fontSize: 12.5, color: '#a69d8b' }}>No live orders yet to calculate market share.</p>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={countrySales} dataKey="share" nameKey="name" innerRadius={64} outerRadius={102} paddingAngle={3}>
+                    {countrySales.map((entry, idx) => (
+                      <Cell key={entry.code} fill={GOLD_PALETTE[idx % GOLD_PALETTE.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ background: '#13100b', border: '1px solid rgba(229,183,82,0.5)', borderRadius: 10 }} formatter={(v) => `${v}%`} />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </section>
       </div>
@@ -94,13 +102,21 @@ export default function AnalyticsPage() {
           <table className="zc-table">
             <thead><tr><th>Product</th><th>Units Sold</th><th>Revenue</th></tr></thead>
             <tbody>
-              {productData.map((row) => (
-                <tr key={row.name}>
-                  <td><strong>{row.name}</strong></td>
-                  <td>{row.units}</td>
-                  <td><strong style={{ color: '#f7d67e' }}>{formatMoney(row.revenue)}</strong></td>
+              {productData.length === 0 ? (
+                <tr>
+                  <td colSpan={3} style={{ textAlign: 'center', color: '#a69d8b', padding: '24px 10px' }}>
+                    No products loaded yet.
+                  </td>
                 </tr>
-              ))}
+              ) : (
+                productData.map((row) => (
+                  <tr key={row.name}>
+                    <td><strong>{row.name}</strong></td>
+                    <td>{row.units}</td>
+                    <td><strong style={{ color: '#f7d67e' }}>{formatMoney(row.revenue)}</strong></td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

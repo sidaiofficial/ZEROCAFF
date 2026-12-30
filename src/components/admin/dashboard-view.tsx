@@ -33,10 +33,10 @@ import {
   YAxis,
 } from 'recharts';
 import {
-  DEMO_COUNTRY_SALES,
-  DEMO_KPI_SNAPSHOT,
-  DEMO_SALES_SERIES,
-} from '@/lib/admin/demo-data';
+  buildCountrySales,
+  buildSalesSeries,
+  computeKpiSummary,
+} from '@/lib/admin/metrics';
 import { currencyOptions } from '@/lib/currency';
 import { localeOptions } from '@/lib/i18n';
 import type { DateRangePreset } from '@/lib/admin/types';
@@ -80,8 +80,15 @@ export default function DashboardView() {
 
   const [granularity, setGranularity] = useState<'daily' | 'weekly' | 'monthly'>('monthly');
 
-  const kpi = DEMO_KPI_SNAPSHOT[dateRange] ?? DEMO_KPI_SNAPSHOT.today;
-  const chartData = DEMO_SALES_SERIES[granularity];
+  const kpi = useMemo(
+    () => computeKpiSummary(orders, dateRange, customStart, customEnd),
+    [orders, dateRange, customStart, customEnd],
+  );
+  const chartData = useMemo(
+    () => buildSalesSeries(orders, granularity),
+    [orders, granularity],
+  );
+  const countrySales = useMemo(() => buildCountrySales(orders), [orders]);
 
   const lowStockProducts = useMemo(
     () =>
@@ -190,21 +197,26 @@ export default function DashboardView() {
       {/* Row 1: 5 KPI Cards */}
       <section className="zc-kpi-grid" aria-label="Key performance indicators">
         {kpiCards.map((card) => {
-          const isUp = card.delta >= 0;
+          const hasDelta = card.delta !== null;
+          const isUp = (card.delta ?? 0) >= 0;
           return (
             <article key={card.label} className="zc-kpi-card">
               <div className="zc-kpi-icon">{card.icon}</div>
               <div className="zc-kpi-meta">
                 <label>{card.label}</label>
                 <strong>{card.value}</strong>
-                <span className={`zc-kpi-delta ${isUp ? 'is-up' : 'is-down'}`}>
-                  {isUp ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
-                  {isUp ? '+' : ''}
-                  {card.delta}%
-                </span>
+                {hasDelta ? (
+                  <span className={`zc-kpi-delta ${isUp ? 'is-up' : 'is-down'}`}>
+                    {isUp ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
+                    {isUp ? '+' : ''}
+                    {card.delta}%
+                  </span>
+                ) : (
+                  <span className="zc-kpi-delta" style={{ color: '#8a816f' }}>—</span>
+                )}
                 <span className="zc-kpi-sub">{card.sub}</span>
               </div>
-              <KpiSparkBars seed={card.bars} />
+              {kpi.orders > 0 && <KpiSparkBars seed={card.bars} />}
             </article>
           );
         })}
@@ -287,16 +299,20 @@ export default function DashboardView() {
             </Link>
           </div>
           <div className="zc-country-grid">
-            <WorldMap hotspots={DEMO_COUNTRY_SALES} />
+            <WorldMap hotspots={countrySales} />
             <div className="zc-country-list">
-              {DEMO_COUNTRY_SALES.map((c) => (
-                <div key={c.code} className="zc-country-row">
-                  <span>
-                    <span>{c.flag}</span> {c.name}
-                  </span>
-                  <strong>{c.share}%</strong>
-                </div>
-              ))}
+              {countrySales.length === 0 ? (
+                <p style={{ fontSize: 12, color: '#a69d8b' }}>No live orders yet.</p>
+              ) : (
+                countrySales.slice(0, 6).map((c) => (
+                  <div key={c.code} className="zc-country-row">
+                    <span>
+                      <span>{c.flag}</span> {c.name}
+                    </span>
+                    <strong>{c.share}%</strong>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </article>
@@ -352,26 +368,34 @@ export default function DashboardView() {
                 </tr>
               </thead>
               <tbody>
-                {orders.slice(0, 5).map((order) => (
-                  <tr key={order.id}>
-                    <td>
-                      <Link href={`/admin/orders/${order.id}`} className="zc-link-gold" style={{ fontWeight: 700 }}>
-                        {order.orderNumber}
-                      </Link>
-                    </td>
-                    <td>{order.customerName}</td>
-                    <td>
-                      <span title={order.countryName}>{order.countryFlag}</span>
-                    </td>
-                    <td style={{ fontVariantNumeric: 'tabular-nums' }}>{formatMoney(order.amountInr)}</td>
-                    <td>
-                      <span className={`zc-badge zc-badge-${order.status}`}>{order.status}</span>
-                    </td>
-                    <td style={{ color: '#a69d8b', whiteSpace: 'nowrap' }}>
-                      {new Date(order.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                {orders.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} style={{ textAlign: 'center', color: '#a69d8b', padding: '24px 10px' }}>
+                      No orders placed yet. Real orders from checkout will appear here automatically.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  orders.slice(0, 5).map((order) => (
+                    <tr key={order.id}>
+                      <td>
+                        <Link href={`/admin/orders/${order.id}`} className="zc-link-gold" style={{ fontWeight: 700 }}>
+                          {order.orderNumber}
+                        </Link>
+                      </td>
+                      <td>{order.customerName}</td>
+                      <td>
+                        <span title={order.countryName}>{order.countryFlag}</span>
+                      </td>
+                      <td style={{ fontVariantNumeric: 'tabular-nums' }}>{formatMoney(order.amountInr)}</td>
+                      <td>
+                        <span className={`zc-badge zc-badge-${order.status}`}>{order.status}</span>
+                      </td>
+                      <td style={{ color: '#a69d8b', whiteSpace: 'nowrap' }}>
+                        {new Date(order.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -465,7 +489,7 @@ export default function DashboardView() {
                 <strong>{shippingZones.filter((z) => z.isActive).length}</strong>
               </div>
             </div>
-            <WorldMap hotspots={DEMO_COUNTRY_SALES.slice(0, 4)} compact />
+            <WorldMap hotspots={countrySales.slice(0, 4)} compact />
           </div>
         </article>
 

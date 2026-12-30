@@ -22,22 +22,22 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const isAdmin = profile?.role === 'admin';
   const liveReady = Boolean(isAdmin && health.supabase.schemaReady);
 
-  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Super Admin';
+  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Admin';
   const initials = displayName
     .split(/\s+/)
     .map((p) => p[0])
     .join('')
     .toUpperCase()
-    .slice(0, 2) || 'SA';
+    .slice(0, 2) || 'A';
 
   const meta: AdminBootstrapMeta = {
     mode: liveReady ? 'live' : 'preview',
     isAuthenticated: Boolean(user),
     isAdmin,
-    userEmail: user?.email || 'admin@zerocaff.in',
+    userEmail: user?.email || '',
     userName: displayName,
     userInitials: initials,
-    userRole: isAdmin ? 'Super Admin' : 'Preview Mode',
+    userRole: isAdmin ? 'Super Admin' : user ? 'Customer' : 'Signed Out',
     health,
     schemaMissingTables: health.supabase.connected && !health.supabase.schemaReady,
   };

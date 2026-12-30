@@ -6,8 +6,7 @@ import DashboardView from '@/components/admin/dashboard-view';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
-  // In production, strictly require an authenticated admin session.
-  // In local development, allow viewing the clearly-labeled Demo Preview Mode before SQL/account setup.
+  // Require an authenticated admin session in production.
   if (process.env.NODE_ENV === 'production' && isSupabaseConfigured()) {
     const user = await getSessionUser();
     if (!user) redirect('/admin/login');

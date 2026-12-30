@@ -19,8 +19,6 @@ export type ReelCopy = {
   description: string;
   statFormats: string;
   statFormatsLabel: string;
-  statDuration: string;
-  statDurationLabel: string;
   statServes: string;
   statServesLabel: string;
   ctaShop: string;
@@ -193,10 +191,6 @@ export function BrandReelSection({
         <p className="reel-description">{copy.description}</p>
 
         <dl className="reel-stats">
-          <div>
-            <dt>{copy.statDurationLabel}</dt>
-            <dd>{copy.statDuration}</dd>
-          </div>
           <div>
             <dt>{copy.statFormatsLabel}</dt>
             <dd>{copy.statFormats}</dd>

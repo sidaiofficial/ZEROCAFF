@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   let dbQuery = supabase
     .from('orders')
     .select(
-      'id, order_number, email, phone, status, payment_method, payment_status, currency_code, subtotal_minor, shipping_minor, total_minor, total_inr_paise, shipping_zone_code, shipping_address, tracking_carrier, tracking_number, notes, created_at, paid_at, shipped_at, order_items(product_name, quantity, line_total_minor)',
+      'id, order_number, email, phone, status, payment_method, payment_status, currency_code, subtotal_minor, shipping_minor, total_minor, total_inr_paise, shipping_zone_code, shipping_address, tracking_carrier, tracking_number, notes, created_at, paid_at, shipped_at, order_items(product_id, product_slug, product_name, quantity, unit_price_inr_paise, line_total_inr_paise, line_total_minor)',
     )
     .order('created_at', { ascending: false })
     .limit(150);
