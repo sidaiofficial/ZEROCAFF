@@ -319,7 +319,6 @@ export default function Storefront() {
             A NOTE FROM ZEROCAFF
           </p>
           <h2>{t.storyTitle}</h2>
-          <p>{t.storyText}</p>
           <a href="#shop" className="text-link text-link-dark">
             {t.storyCta}
             <ArrowRight size={16} />

@@ -9,6 +9,14 @@ import { localeOptions } from '@/lib/i18n';
 import { supportedCountries } from '@/lib/shipping';
 import { CartDrawer, SiteFooter, SiteHeader } from '@/components/site-chrome';
 import { useStore } from '@/components/store-context';
+import PasswordField from '@/components/zc/password-field';
+import PhoneField from '@/components/zc/phone-field';
+import { getDialCode } from '@/lib/dial-codes';
+import {
+  isValidEmail,
+  MIN_PASSWORD_LENGTH,
+  validateInternationalPhone,
+} from '@/lib/validation';
 
 type OrderSummary = {
   id: string;
@@ -38,10 +46,13 @@ type AddressRow = {
 };
 
 export default function AccountClient() {
-  const { user, refreshUser, showToast } = useStore();
+  const { user, refreshUser, showToast, country } = useStore();
   const [authMode, setAuthMode] = useState<'signin' | 'signup' | 'magic' | 'reset'>('signin');
   const [email, setEmail] = useState('');
+  const [phoneCountry, setPhoneCountry] = useState(country || 'IN');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [authMsg, setAuthMsg] = useState('');
   const [authErr, setAuthErr] = useState('');
@@ -103,38 +114,81 @@ export default function AccountClient() {
   async function handleAuthSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!configured) return;
-    setAuthLoading(true);
     setAuthErr('');
     setAuthMsg('');
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (authMode === 'signup') {
+      if (fullName.trim().length < 2) {
+        setAuthErr('Please enter your full name.');
+        return;
+      }
+      if (!isValidEmail(cleanEmail)) {
+        setAuthErr('Please enter a valid email address.');
+        return;
+      }
+      const phoneCheck = validateInternationalPhone(getDialCode(phoneCountry), phone);
+      if (!phoneCheck.ok) {
+        setAuthErr(phoneCheck.error);
+        return;
+      }
+      if (password.length < MIN_PASSWORD_LENGTH) {
+        setAuthErr(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+        return;
+      }
+      if (password !== confirmPassword) {
+        setAuthErr('Passwords do not match.');
+        return;
+      }
+    } else if (!isValidEmail(cleanEmail)) {
+      setAuthErr('Please enter a valid email address.');
+      return;
+    }
+
+    setAuthLoading(true);
     try {
       const supabase = createSupabaseBrowser();
       const origin = window.location.origin;
 
       if (authMode === 'signin') {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (error) throw error;
         await refreshUser();
         showToast('Signed in successfully');
       } else if (authMode === 'signup') {
-        const { error } = await supabase.auth.signUp({
-          email,
+        const phoneCheck = validateInternationalPhone(getDialCode(phoneCountry), phone);
+        if (!phoneCheck.ok) throw new Error(phoneCheck.error);
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
           password,
           options: {
-            data: { full_name: fullName },
+            data: { full_name: fullName.trim(), phone: phoneCheck.e164 },
             emailRedirectTo: `${origin}/auth/callback?next=/account`,
           },
         });
         if (error) throw error;
-        setAuthMsg('Check your email to confirm your account before signing in.');
+        setPassword('');
+        setConfirmPassword('');
+        if (data.session) {
+          await fetch('/api/account/profile', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ full_name: fullName.trim(), phone: phoneCheck.e164 }),
+          }).catch(() => {});
+          await refreshUser();
+          showToast('Account created');
+        } else {
+          setAuthMsg('Check your email to confirm your account before signing in.');
+        }
       } else if (authMode === 'magic') {
         const { error } = await supabase.auth.signInWithOtp({
-          email,
+          email: cleanEmail,
           options: { emailRedirectTo: `${origin}/auth/callback?next=/account` },
         });
         if (error) throw error;
         setAuthMsg('Magic sign-in link sent. Check your inbox.');
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
           redirectTo: `${origin}/auth/callback?next=/account`,
         });
         if (error) throw error;
@@ -250,25 +304,60 @@ export default function AccountClient() {
                 </button>
               ))}
             </div>
-            <form onSubmit={handleAuthSubmit} className="auth-form">
+            <form onSubmit={handleAuthSubmit} className="auth-form" noValidate>
               {authMode === 'signup' && (
                 <label className="form-field">
-                  <span>Full name</span>
-                  <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                  <span>Full name *</span>
+                  <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your full name" />
                 </label>
               )}
               <label className="form-field">
-                <span>Email address</span>
-                <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <span>Email address *</span>
+                <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
               </label>
-              {(authMode === 'signin' || authMode === 'signup') && (
+              {authMode === 'signup' && (
+                <>
+                  <PhoneField
+                    countryCode={phoneCountry}
+                    onCountryCodeChange={setPhoneCountry}
+                    phone={phone}
+                    onPhoneChange={setPhone}
+                  />
+                  <div className="form-row-2">
+                    <PasswordField
+                      label="Password *"
+                      name="password"
+                      value={password}
+                      onChange={setPassword}
+                      autoComplete="new-password"
+                      placeholder="Min. 8 characters"
+                      minLength={MIN_PASSWORD_LENGTH}
+                    />
+                    <PasswordField
+                      label="Confirm password *"
+                      name="confirmPassword"
+                      value={confirmPassword}
+                      onChange={setConfirmPassword}
+                      autoComplete="new-password"
+                      placeholder="Re-enter password"
+                      minLength={MIN_PASSWORD_LENGTH}
+                      error={
+                        confirmPassword.length > 0 && password !== confirmPassword
+                          ? 'Passwords do not match.'
+                          : undefined
+                      }
+                    />
+                  </div>
+                </>
+              )}
+              {authMode === 'signin' && (
                 <label className="form-field">
                   <span>Password</span>
                   <input
                     type="password"
                     required
                     minLength={8}
-                    autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'}
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />

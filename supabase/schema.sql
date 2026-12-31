@@ -63,14 +63,16 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles (id, email, full_name)
+  insert into public.profiles (id, email, full_name, phone)
   values (
     new.id,
     coalesce(new.email, ''),
-    coalesce(new.raw_user_meta_data ->> 'full_name', '')
+    coalesce(new.raw_user_meta_data ->> 'full_name', ''),
+    coalesce(new.raw_user_meta_data ->> 'phone', '')
   )
   on conflict (id) do update
-    set email = excluded.email;
+    set email = excluded.email,
+        phone = case when coalesce(public.profiles.phone, '') = '' then excluded.phone else public.profiles.phone end;
   return new;
 end;
 $$;

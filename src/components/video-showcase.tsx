@@ -178,17 +178,9 @@ export function BrandReelSection({
       aria-labelledby="reel-heading"
     >
       <div className="reel-copy">
-        <div className="reel-topline">
-          <p className="eyebrow">
-            <span />
-            {copy.eyebrow}
-          </p>
-          <span className="section-index">{copy.index}</span>
-        </div>
         <h2 id="reel-heading">
           {copy.titleLead} <em>{copy.titleAccent}</em>
         </h2>
-        <p className="reel-description">{copy.description}</p>
 
         <dl className="reel-stats">
           <div>
@@ -215,7 +207,6 @@ export function BrandReelSection({
 
       <div className="reel-media-col">
         <div className="reel-frame-wrap">
-          <div className="reel-frame-accent" aria-hidden="true" />
           <div className="reel-frame">
             {hasError ? (
               <div className="video-fallback">
@@ -242,11 +233,6 @@ export function BrandReelSection({
                 onError={() => setHasError(true)}
               />
             )}
-
-            <div className="reel-top-badge">
-              <span className="reel-badge-dot" aria-hidden="true" />
-              <span>{copy.badge}</span>
-            </div>
 
             {!hasError && !isPlaying && (
               <button
@@ -292,10 +278,6 @@ export function BrandReelSection({
               <span style={{ width: `${progress}%` }} />
             </div>
           </div>
-          <p className="reel-caption">
-            <span>9:16 · 20 SEC</span>
-            <span>{copy.caption}</span>
-          </p>
         </div>
       </div>
     </section>
@@ -371,19 +353,10 @@ export function FeatureFilmSection({
       aria-labelledby="film-heading"
     >
       <div className="film-inner">
-        <div className="film-topline">
-          <p className="eyebrow">
-            <span />
-            {copy.eyebrow}
-          </p>
-          <span className="section-index">{copy.index}</span>
-        </div>
-
         <div className="film-heading">
           <h2 id="film-heading">
             {copy.titleLead} <em>{copy.titleAccent}</em>
           </h2>
-          <p>{copy.description}</p>
         </div>
 
         <div className="film-stage">
@@ -416,7 +389,6 @@ export function FeatureFilmSection({
 
             {!hasError && !hasStarted && (
               <div className="film-poster-overlay">
-                <span className="film-duration-badge">{copy.badge}</span>
                 <button
                   type="button"
                   className="film-play-button"
@@ -426,12 +398,7 @@ export function FeatureFilmSection({
                   <span className="film-play-circle" aria-hidden="true">
                     <Play size={26} fill="currentColor" />
                   </span>
-                  <span className="film-play-label">{copy.playCta}</span>
                 </button>
-                <span className="film-audio-note">
-                  <Volume2 size={13} aria-hidden="true" />
-                  {copy.audioNote}
-                </span>
               </div>
             )}
           </div>

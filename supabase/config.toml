@@ -1,0 +1,54 @@
+project_id = "zerocaff-global-store"
+
+[auth]
+site_url = "https://zerocaff.in"
+additional_redirect_urls = [
+  "https://zerocaff.in/auth/callback",
+  "https://zerocaff.in/account",
+  "https://zerocaff.in/account/settings",
+  "https://zerocaff.in/business/dashboard",
+  "http://localhost:3000/auth/callback",
+  "http://localhost:3000/account",
+  "http://localhost:3000/account/settings",
+  "http://localhost:3000/business/dashboard",
+]
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+secure_password_change = true
+otp_expiry = 3600
+
+[auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = "env(RESEND_API_KEY)"
+admin_email = "hello@zerocaff.in"
+sender_name = "ZEROCAFF"
+
+[auth.email.template.confirmation]
+subject = "Confirm your ZEROCAFF account"
+content_path = "./email-templates/confirm-signup.html"
+
+[auth.email.template.invite]
+subject = "You're invited to ZEROCAFF"
+content_path = "./email-templates/invite-user.html"
+
+[auth.email.template.magic_link]
+subject = "Your ZEROCAFF sign-in link & code"
+content_path = "./email-templates/magic-link.html"
+
+[auth.email.template.email_change]
+subject = "Confirm your new ZEROCAFF email address"
+content_path = "./email-templates/change-email.html"
+
+[auth.email.template.recovery]
+subject = "Reset your ZEROCAFF password"
+content_path = "./email-templates/reset-password.html"
+
+[auth.email.template.reauthentication]
+subject = "Your ZEROCAFF verification code"
+content_path = "./email-templates/reauthentication.html"

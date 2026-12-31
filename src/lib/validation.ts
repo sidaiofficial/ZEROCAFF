@@ -8,8 +8,31 @@ export function cleanText(value: unknown, maxLen = 500): string {
   return value.trim().slice(0, maxLen);
 }
 
+export const MIN_PASSWORD_LENGTH = 8;
+
 export function isValidEmail(email: string): boolean {
   return email.length > 3 && email.length <= 254 && EMAIL_REGEX.test(email);
+}
+
+export function validateInternationalPhone(
+  dialCode: string,
+  nationalNumber: string,
+): { ok: true; e164: string } | { ok: false; error: string } {
+  const cleanDial = dialCode.replace(/[^\d]/g, '');
+  const digits = nationalNumber.replace(/[^\d]/g, '');
+  if (!cleanDial || cleanDial.length > 4) {
+    return { ok: false, error: 'Please select a valid country calling code.' };
+  }
+  if (!digits) {
+    return { ok: false, error: 'Phone number is required.' };
+  }
+  if (digits.length < 6 || digits.length > 14) {
+    return { ok: false, error: 'Please enter a valid phone number (6–14 digits).' };
+  }
+  if (cleanDial.length + digits.length > 15) {
+    return { ok: false, error: 'Combined country code and phone number exceeds 15 digits.' };
+  }
+  return { ok: true, e164: `+${cleanDial}${digits}` };
 }
 
 export function isValidUuid(value: string): boolean {
