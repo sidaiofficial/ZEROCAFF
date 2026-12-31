@@ -319,17 +319,14 @@ export default function AuthShell({
             )}
 
             {mode === 'login' && (
-              <label className="form-field">
-                <span>Password *</span>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                />
-              </label>
+              <PasswordField
+                label="Password *"
+                name="password"
+                value={password}
+                onChange={setPassword}
+                autoComplete="current-password"
+                minLength={6}
+              />
             )}
 
             {error && <div className="inline-notice inline-notice-error" role="alert">{error}</div>}

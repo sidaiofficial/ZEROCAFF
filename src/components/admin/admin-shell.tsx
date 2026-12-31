@@ -120,6 +120,46 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     return <div className="zc-admin-root">{children}</div>;
   }
 
+  if (!meta.isAuthenticated || !meta.isAdmin) {
+    return (
+      <div className="zc-admin-root">
+        <div className="zc-login-screen">
+          <div className="zc-login-card" style={{ textAlign: 'center' }}>
+            <Image
+              src="/images/zerocaff-logo.webp"
+              alt="ZEROCAFF"
+              width={56}
+              height={56}
+              style={{
+                borderRadius: 12,
+                border: '1px solid rgba(201,168,73,0.4)',
+                background: '#000',
+                margin: '0 auto 14px',
+                display: 'block',
+              }}
+            />
+            <strong style={{ fontSize: 18, letterSpacing: 2, color: '#c9a849', display: 'block', marginBottom: 8 }}>
+              {meta.isAuthenticated ? 'Access Denied' : 'Admin Sign In Required'}
+            </strong>
+            <p style={{ fontSize: 12.5, color: '#b1ada4', lineHeight: 1.65, margin: '0 0 20px' }}>
+              {meta.isAuthenticated
+                ? 'Your current account does not have administrator permissions to access the ZEROCAFF Admin Console.'
+                : 'Please sign in with an authorized administrator account to manage the ZEROCAFF store.'}
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <Link href="/admin/login" className="zc-btn zc-btn-gold" style={{ justifyContent: 'center' }}>
+                Go to Admin Sign In
+              </Link>
+              <Link href="/" style={{ fontSize: 12, color: '#a69d8b' }}>
+                ← Back to Store
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   async function handleLogout() {
     if (isSupabaseClientConfigured() && meta.isAuthenticated) {
       const supabase = createSupabaseBrowser();

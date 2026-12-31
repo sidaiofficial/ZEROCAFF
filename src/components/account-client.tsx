@@ -351,17 +351,14 @@ export default function AccountClient() {
                 </>
               )}
               {authMode === 'signin' && (
-                <label className="form-field">
-                  <span>Password</span>
-                  <input
-                    type="password"
-                    required
-                    minLength={8}
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                </label>
+                <PasswordField
+                  label="Password"
+                  name="password"
+                  value={password}
+                  onChange={setPassword}
+                  autoComplete="current-password"
+                  minLength={8}
+                />
               )}
               {authErr && <div className="inline-notice inline-notice-error">{authErr}</div>}
               {authMsg && <div className="inline-notice inline-notice-ok">{authMsg}</div>}
