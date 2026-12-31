@@ -7,6 +7,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import {
   BarChart3,
   Bell,
+  BookOpen,
   Boxes,
   ChevronDown,
   CreditCard,
@@ -47,6 +48,7 @@ function NavIcon({ iconKey }: { iconKey: AdminNavItem['iconKey'] }) {
     case 'shipping': return <Truck {...props} />;
     case 'payments': return <CreditCard {...props} />;
     case 'coupons': return <Tag {...props} />;
+    case 'blogs': return <BookOpen {...props} />;
     case 'support': return <MessageSquareHeart {...props} />;
     case 'analytics': return <BarChart3 {...props} />;
   }

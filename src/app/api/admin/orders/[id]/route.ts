@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireApiAdmin } from '@/lib/auth';
+import { CACHE_TAGS, invalidateAdminCache, invalidatePublicCaches } from '@/lib/cache';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { sendOrderStatusEmail } from '@/lib/email';
 import { restoreOrderStockOnce } from '@/lib/orders';
@@ -91,6 +92,8 @@ export async function PATCH(
       }).catch(() => {});
     }
 
+    invalidatePublicCaches([CACHE_TAGS.catalog]);
+    invalidateAdminCache();
     return NextResponse.json({ order: updated });
   } catch {
     return NextResponse.json({ error: 'Invalid order update payload.' }, { status: 400 });

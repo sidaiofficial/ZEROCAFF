@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { WORLD_195_WITH_SLUGS } from '@/lib/country-slugs';
+import { getPublishedBlogs } from '@/lib/blog/server';
 import { buildHreflangMap } from '@/lib/i18n';
 import { getServerCatalog } from '@/lib/server-data';
 import { siteConfig } from '@/lib/site';
@@ -10,7 +11,10 @@ import { siteConfig } from '@/lib/site';
 // /business/register, /business/dashboard, /admin*, /api*.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const catalog = await getServerCatalog();
+  const [catalog, blogs] = await Promise.all([
+    getServerCatalog(),
+    getPublishedBlogs(),
+  ]);
 
   const staticPaths: Array<{
     path: string;
@@ -38,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/compare', freq: 'monthly', priority: 0.75 },
     { path: '/collections/bundles', freq: 'weekly', priority: 0.85 },
     { path: '/subscriptions', freq: 'monthly', priority: 0.75 },
+    { path: '/blog', freq: 'weekly', priority: 0.85 },
 
     // D. B2B & Business (public pages only)
     { path: '/business', freq: 'monthly', priority: 0.85 },
@@ -91,5 +96,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.65,
   }));
 
-  return [...staticEntries, ...productEntries, ...countryEntries];
+  const blogEntries: MetadataRoute.Sitemap = blogs.map((post) => ({
+    url: `${siteConfig.url}/blog/${post.slug}`,
+    lastModified: post.updatedAt ? new Date(post.updatedAt) : now,
+    changeFrequency: 'monthly',
+    priority: 0.75,
+  }));
+
+  return [...staticEntries, ...productEntries, ...blogEntries, ...countryEntries];
 }

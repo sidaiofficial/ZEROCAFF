@@ -1,13 +1,21 @@
 import { NextResponse } from 'next/server';
 import { requireApiAdmin } from '@/lib/auth';
+import { getAdminCache, setAdminCache } from '@/lib/cache';
 import { createSupabaseAdmin, isSupabaseAdminConfigured } from '@/lib/supabase/admin';
 import { getCountryMeta } from '@/lib/shipping';
 
 export const runtime = 'nodejs';
 
+const NO_STORE = { 'Cache-Control': 'private, no-store, max-age=0' };
+
 export async function GET() {
   const auth = await requireApiAdmin();
   if (!auth.ok) return auth.response;
+
+  const cached = getAdminCache<Record<string, unknown>>('admin:live-data');
+  if (cached) {
+    return NextResponse.json(cached, { headers: { ...NO_STORE, 'X-ZC-Cache': 'HIT' } });
+  }
 
   if (!isSupabaseAdminConfigured()) {
     return NextResponse.json({
@@ -227,7 +235,7 @@ export async function GET() {
       createdAt: String(cm.created_at || ''),
     }));
 
-    return NextResponse.json({
+    const payload = {
       customers,
       warehouses,
       batches,
@@ -237,7 +245,9 @@ export async function GET() {
       coupons,
       reviews,
       tickets: [...supportTickets, ...contactTickets],
-    });
+    };
+    setAdminCache('admin:live-data', payload, 30_000);
+    return NextResponse.json(payload, { headers: { ...NO_STORE, 'X-ZC-Cache': 'MISS' } });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Failed to load live admin data.' },

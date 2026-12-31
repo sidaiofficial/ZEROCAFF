@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireApiAdmin } from '@/lib/auth';
+import { CACHE_TAGS, invalidateAdminCache, invalidatePublicCaches } from '@/lib/cache';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { cleanText, isValidImageUrl, isValidSlug } from '@/lib/validation';
 
@@ -88,6 +89,8 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    invalidatePublicCaches([CACHE_TAGS.catalog]);
+    invalidateAdminCache();
     return NextResponse.json({ product: data }, { status: 201 });
   } catch {
     return NextResponse.json({ error: 'Invalid product payload.' }, { status: 400 });

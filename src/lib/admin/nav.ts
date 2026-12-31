@@ -12,6 +12,7 @@ export type AdminNavItem = {
     | 'shipping'
     | 'payments'
     | 'coupons'
+    | 'blogs'
     | 'support'
     | 'analytics';
   badgeKey?: 'pendingOrders' | 'lowStock' | 'openTickets';
@@ -27,6 +28,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: '/admin/shipping', label: 'Shipping & Delivery', shortLabel: 'Shipping', iconKey: 'shipping' },
   { href: '/admin/payments', label: 'Payments & Transactions', shortLabel: 'Payments', iconKey: 'payments' },
   { href: '/admin/coupons', label: 'Discounts & Coupons', shortLabel: 'Coupons', iconKey: 'coupons' },
+  { href: '/admin/blogs', label: 'Blog Management', shortLabel: 'Blogs', iconKey: 'blogs' },
   { href: '/admin/support', label: 'Reviews & Support', shortLabel: 'Support', iconKey: 'support', badgeKey: 'openTickets' },
   { href: '/admin/analytics', label: 'Analytics & Reports', shortLabel: 'Analytics', iconKey: 'analytics' },
 ];

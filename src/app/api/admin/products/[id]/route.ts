@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireApiAdmin } from '@/lib/auth';
+import { CACHE_TAGS, invalidateAdminCache, invalidatePublicCaches } from '@/lib/cache';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { cleanText, isValidImageUrl, isValidSlug, isValidUuid } from '@/lib/validation';
 
@@ -91,6 +92,8 @@ export async function PATCH(
       .single();
 
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    invalidatePublicCaches([CACHE_TAGS.catalog]);
+    invalidateAdminCache();
     return NextResponse.json({ product: data });
   } catch {
     return NextResponse.json({ error: 'Invalid product update.' }, { status: 400 });
@@ -110,5 +113,7 @@ export async function DELETE(
   const supabase = createSupabaseAdmin();
   const { error } = await supabase.from('products').delete().eq('id', id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  invalidatePublicCaches([CACHE_TAGS.catalog]);
+  invalidateAdminCache();
   return NextResponse.json({ ok: true });
 }

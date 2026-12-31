@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import { createClient } from '@supabase/supabase-js';
 import { products as fallbackProducts, pickLocalized, type LocalizedText, type StoreProduct } from '@/lib/catalog';
 import {
@@ -7,6 +8,7 @@ import {
   type ExchangeRateMap,
   type ExchangeRateSnapshot,
 } from '@/lib/currency';
+import { CACHE_TAGS } from '@/lib/cache';
 import { fetchLiveFxRates } from '@/lib/fx-sync';
 import { defaultShippingZones, type ShippingZone } from '@/lib/shipping';
 
@@ -80,7 +82,7 @@ export function mapDbProductToStoreProduct(row: DbProductRow): StoreProduct {
   };
 }
 
-export async function getServerCatalog(): Promise<StoreProduct[]> {
+async function fetchCatalogUncached(): Promise<StoreProduct[]> {
   const client = createPublicReadClient();
   if (!client) return fallbackProducts;
 
@@ -100,12 +102,17 @@ export async function getServerCatalog(): Promise<StoreProduct[]> {
   }
 }
 
+export const getServerCatalog = unstable_cache(fetchCatalogUncached, ['zc-public-catalog'], {
+  revalidate: 300,
+  tags: [CACHE_TAGS.catalog],
+});
+
 export async function getServerProductBySlug(slug: string): Promise<StoreProduct | null> {
   const catalog = await getServerCatalog();
   return catalog.find((item) => item.slug === slug) ?? null;
 }
 
-export async function getServerExchangeRates(): Promise<ExchangeRateSnapshot> {
+async function fetchExchangeRatesUncached(): Promise<ExchangeRateSnapshot> {
   const client = createPublicReadClient();
   if (client) {
     try {
@@ -117,34 +124,31 @@ export async function getServerExchangeRates(): Promise<ExchangeRateSnapshot> {
 
       if (!error && data && data.length > 0) {
         const rates: ExchangeRateMap = { ...fallbackFxRates };
-        let source = 'supabase';
+        let source = 'fx_cache';
         let updatedAt: string | null = null;
-        let hasNonInrLive = false;
+        let hasLive = false;
 
         for (const row of data as Array<{
           currency_code: string;
           units_per_inr: number | string;
-          source: string;
-          effective_at: string;
+          source?: string;
+          effective_at?: string;
         }>) {
-          const code = row.currency_code.trim().toUpperCase() as CurrencyCode;
-          if (currencyOptions.some((c) => c.code === code)) {
-            const numericRate = Number(row.units_per_inr);
-            if (Number.isFinite(numericRate) && numericRate > 0) {
-              rates[code] = numericRate;
-              if (code !== 'INR' && row.source !== 'seed_baseline') {
-                hasNonInrLive = true;
-                source = row.source;
-              }
-              if (!updatedAt || row.effective_at > updatedAt) {
-                updatedAt = row.effective_at;
-              }
+          const code = row.currency_code?.toUpperCase() as CurrencyCode;
+          const val = Number(row.units_per_inr);
+          if (code in rates && Number.isFinite(val) && val > 0) {
+            rates[code] = val;
+            if (row.source) source = row.source;
+            if (row.source && row.source !== 'baseline_default') hasLive = true;
+            if (row.effective_at && (!updatedAt || row.effective_at > updatedAt)) {
+              updatedAt = row.effective_at;
             }
           }
         }
 
-        if (hasNonInrLive) {
-          return { rates, source, isLive: true, updatedAt };
+        const expectedCount = currencyOptions.length - 1;
+        if (data.length >= Math.min(expectedCount, 120)) {
+          return { rates, source, isLive: hasLive, updatedAt };
         }
       }
     } catch {
@@ -152,11 +156,19 @@ export async function getServerExchangeRates(): Promise<ExchangeRateSnapshot> {
     }
   }
 
-  // Fallback directly to live FX API (1-hour cached) so SSR prices are always current
   return fetchLiveFxRates();
 }
 
-export async function getServerShippingZones(): Promise<ShippingZone[]> {
+export const getServerExchangeRates = unstable_cache(
+  fetchExchangeRatesUncached,
+  ['zc-public-exchange-rates'],
+  {
+    revalidate: 900,
+    tags: [CACHE_TAGS.fx],
+  },
+);
+
+async function fetchShippingZonesUncached(): Promise<ShippingZone[]> {
   const client = createPublicReadClient();
   if (!client) return defaultShippingZones;
 
@@ -181,3 +193,12 @@ export async function getServerShippingZones(): Promise<ShippingZone[]> {
     return defaultShippingZones;
   }
 }
+
+export const getServerShippingZones = unstable_cache(
+  fetchShippingZonesUncached,
+  ['zc-public-shipping-zones'],
+  {
+    revalidate: 600,
+    tags: [CACHE_TAGS.shipping],
+  },
+);

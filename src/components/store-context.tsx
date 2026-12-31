@@ -31,8 +31,15 @@ type AuthUserSummary = {
   role: 'customer' | 'admin';
 };
 
+export type LatestBlogSummary = {
+  slug: string;
+  title: string;
+  category: string;
+};
+
 type StoreContextValue = {
   products: StoreProduct[];
+  latestBlogs: LatestBlogSummary[];
   locale: LocaleCode;
   setLocale: (locale: LocaleCode) => void;
   currency: CurrencyCode;
@@ -74,12 +81,14 @@ type StoreContextValue = {
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 function writePrefCookie(name: string, value: string) {
-  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+  const secure = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax${secure}`;
 }
 
 export function StoreProvider({
   children,
   initialProducts = defaultProducts,
+  initialLatestBlogs = [],
   initialExchangeRates,
   initialLocale = 'en',
   initialCurrency = 'INR',
@@ -87,6 +96,7 @@ export function StoreProvider({
 }: {
   children: ReactNode;
   initialProducts?: StoreProduct[];
+  initialLatestBlogs?: LatestBlogSummary[];
   initialExchangeRates?: ExchangeRateSnapshot;
   initialLocale?: LocaleCode;
   initialCurrency?: CurrencyCode;
@@ -393,6 +403,7 @@ export function StoreProvider({
   const value = useMemo<StoreContextValue>(
     () => ({
       products: initialProducts,
+      latestBlogs: initialLatestBlogs,
       locale,
       setLocale,
       currency,
@@ -428,6 +439,7 @@ export function StoreProvider({
     }),
     [
       initialProducts,
+      initialLatestBlogs,
       locale,
       setLocale,
       currency,

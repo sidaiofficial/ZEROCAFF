@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireApiAdmin } from '@/lib/auth';
+import { CACHE_TAGS, invalidateAdminCache, invalidatePublicCaches } from '@/lib/cache';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { cleanText, COUNTRY_CODE_REGEX, isValidUuid } from '@/lib/validation';
 
@@ -48,6 +49,8 @@ export async function PATCH(
       .single();
 
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    invalidatePublicCaches([CACHE_TAGS.shipping]);
+    invalidateAdminCache();
     return NextResponse.json({ zone: data });
   } catch {
     return NextResponse.json({ error: 'Invalid shipping zone update.' }, { status: 400 });
@@ -67,5 +70,7 @@ export async function DELETE(
   const supabase = createSupabaseAdmin();
   const { error } = await supabase.from('shipping_zones').delete().eq('id', id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  invalidatePublicCaches([CACHE_TAGS.shipping]);
+  invalidateAdminCache();
   return NextResponse.json({ ok: true });
 }

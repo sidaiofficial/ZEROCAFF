@@ -1,14 +1,22 @@
 import { NextResponse } from 'next/server';
 import { requireApiAdmin } from '@/lib/auth';
+import { getAdminCache, setAdminCache } from '@/lib/cache';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { isResendConfigured } from '@/lib/email';
 import { isRazorpayConfigured } from '@/lib/razorpay';
 
 export const runtime = 'nodejs';
 
+const NO_STORE = { 'Cache-Control': 'private, no-store, max-age=0' };
+
 export async function GET() {
   const auth = await requireApiAdmin();
   if (!auth.ok) return auth.response;
+
+  const cached = getAdminCache<Record<string, unknown>>('admin:overview');
+  if (cached) {
+    return NextResponse.json(cached, { headers: { ...NO_STORE, 'X-ZC-Cache': 'HIT' } });
+  }
 
   const supabase = createSupabaseAdmin();
 
@@ -45,7 +53,7 @@ export async function GET() {
   const products = productsRes.data ?? [];
   const lowStockCount = products.filter((p) => p.is_active && Number(p.stock_quantity) <= 10).length;
 
-  return NextResponse.json({
+  const payload = {
     metrics: {
       totalOrders: orders.length,
       openOrders,
@@ -64,5 +72,7 @@ export async function GET() {
       webhook: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET),
       fxCron: Boolean(process.env.CRON_SECRET),
     },
-  });
+  };
+  setAdminCache('admin:overview', payload, 30_000);
+  return NextResponse.json(payload, { headers: { ...NO_STORE, 'X-ZC-Cache': 'MISS' } });
 }

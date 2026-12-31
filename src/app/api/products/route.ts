@@ -8,5 +8,12 @@ export async function GET() {
     getServerCatalog(),
     getServerExchangeRates(),
   ]);
-  return NextResponse.json({ products, exchangeRates });
+  return NextResponse.json(
+    { products, exchangeRates },
+    {
+      headers: {
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+      },
+    },
+  );
 }

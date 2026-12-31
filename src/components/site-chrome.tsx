@@ -19,6 +19,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { siteConfig } from '@/lib/site';
+import { openCookieSettings } from '@/lib/cookie-consent';
 import { isValidEmail } from '@/lib/validation';
 import {
   GlobalSelectorModal,
@@ -184,6 +185,7 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
                   <Link href="/manufacturing" onClick={closeMenu}>Manufacturing</Link>
                   <Link href="/quality" onClick={closeMenu}>Quality Assurance</Link>
                   <Link href="/certifications" onClick={closeMenu}>Certifications</Link>
+                  <Link href="/blog" onClick={closeMenu}>Blog &amp; Journal</Link>
                   <Link href={`${homePrefix}#film`} onClick={closeMenu}>Recipes &amp; Films</Link>
                 </div>
               </div>
@@ -268,7 +270,7 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
 }
 
 export function SiteFooter() {
-  const { t, user, locale } = useStore();
+  const { t, user, locale, latestBlogs } = useStore();
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -334,6 +336,7 @@ export function SiteFooter() {
             <li><Link href="/collections/bundles">Bundles</Link></li>
             <li><Link href="/compare">Product Comparison</Link></li>
             <li><Link href="/subscriptions">Subscriptions</Link></li>
+            <li><Link href="/blog">Blog &amp; Journal</Link></li>
             <li><Link href="/#film">Recipes &amp; Films</Link></li>
           </ul>
         </div>
@@ -403,6 +406,25 @@ export function SiteFooter() {
         </div>
       </div>
 
+      {latestBlogs.length > 0 && (
+        <div className="zc-footer-blog" aria-label="Latest blog posts">
+          <div className="zc-footer-blog-head">
+            <h3>BLOG</h3>
+            <Link href="/blog" className="zc-footer-blog-all">
+              View All Articles <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="zc-footer-blog-grid">
+            {latestBlogs.slice(0, 4).map((post) => (
+              <Link key={post.slug} href={`/blog/${post.slug}`} className="zc-footer-blog-item">
+                <span>{post.category}</span>
+                <strong>{post.title}</strong>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="zc-footer-newsletter">
         <h3>NEWSLETTER</h3>
         <p>Subscribe for ZEROCAFF news and product updates.</p>
@@ -461,6 +483,14 @@ export function SiteFooter() {
             <Link href="/terms">Terms &amp; Conditions</Link>
             <span aria-hidden="true">·</span>
             <Link href="/cookies">Cookies Policy</Link>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={openCookieSettings}
+              className="zc-footer-cookie-btn"
+            >
+              Cookie Settings
+            </button>
             {user?.role === 'admin' && (
               <>
                 <span aria-hidden="true">·</span>

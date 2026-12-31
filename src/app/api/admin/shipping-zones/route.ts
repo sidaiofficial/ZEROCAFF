@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireApiAdmin } from '@/lib/auth';
+import { CACHE_TAGS, invalidateAdminCache, invalidatePublicCaches } from '@/lib/cache';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { cleanText, COUNTRY_CODE_REGEX } from '@/lib/validation';
 
@@ -74,6 +75,8 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    invalidatePublicCaches([CACHE_TAGS.shipping]);
+    invalidateAdminCache();
     return NextResponse.json({ zone: data }, { status: 201 });
   } catch {
     return NextResponse.json({ error: 'Invalid shipping zone payload.' }, { status: 400 });
